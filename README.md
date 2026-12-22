@@ -7,9 +7,9 @@
 
 ## 게임 목록
 
-- [`sweet-workshop/`](https://lyklykly.github.io/boardgame-school/sweet-workshop/) — **Sweet Workshop** (영어로 플레이): 맛 칩을 모아 과자 카드를 사고, 산 카드로 할인을 받아 별 15개를 먼저 모으는 칩 수집·카드 할인(엔진 빌딩) 게임. 2~3명.
-- [`number-stairs/`](https://lyklykly.github.io/boardgame-school/number-stairs/) — **Number Stairs** (영어로 플레이): 2~99 숫자 카드 98장을 오름 더미 2개, 내림 더미 2개에 다 같이 내려놓는 협력 카드 게임. 딱 10 차이 되돌리기, 숫자 말하기 금지 규칙. 2~3명.
-- [`wild-patch/`](https://lyklykly.github.io/boardgame-school/wild-patch/) — **Wild Patch** (영어로 플레이): 땅 타일과 동물을 한 쌍씩 골라 육각형 땅을 넓히고, 동물 배치와 이어진 땅으로 점수를 얻는 타일 놓기 게임. 2~3명.
+- [`sweet-workshop/`](https://lyklykly.github.io/boardgame-school/sweet-workshop/) — **Sweet Workshop - Splendor** (영어로 플레이): 맛 칩을 모아 과자 카드를 사고, 산 카드로 할인을 받아 별 15개를 먼저 모으는 칩 수집·카드 할인(엔진 빌딩) 게임. 2~3명.
+- [`number-stairs/`](https://lyklykly.github.io/boardgame-school/number-stairs/) — **Number Stairs - The Game** (영어로 플레이): 2~99 숫자 카드 98장을 오름 더미 2개, 내림 더미 2개에 다 같이 내려놓는 협력 카드 게임. 딱 10 차이 되돌리기, 숫자 말하기 금지 규칙. 2~3명.
+- [`wild-patch/`](https://lyklykly.github.io/boardgame-school/wild-patch/) — **Wild Patch - Cascadia** (영어로 플레이): 땅 타일과 동물을 한 쌍씩 골라 육각형 땅을 넓히고, 동물 배치와 이어진 땅으로 점수를 얻는 타일 놓기 게임. 2~3명.
 
 ## GitHub Pages로 공개하기
 
@@ -19,5 +19,6 @@
 
 ## 참고
 
+- 제목 뒤의 이름은 비슷한 방식의 실제 보드게임 이름입니다. 직접 만든 연습용 게임이며 공식 게임이 아닙니다.
 - 서버가 필요 없는 정적 파일입니다. 게임 진행 상황은 각자의 브라우저(localStorage)에 저장됩니다.
 - 사람 대 컴퓨터(CP1, CP2) 방식입니다. 여러 사람이 각자 기기에서 같은 판을 하려면 별도의 실시간 서버가 필요합니다.

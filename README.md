@@ -7,7 +7,7 @@
 
 ## 게임 목록
 
-- [`sweet-workshop/`](https://lyklykly.github.io/boardgame-school/sweet-workshop/) — **Sweet Workshop - Splendor** (영어로 플레이): gem token을 모아 development card를 사고, bonus로 할인을 받고, noble의 방문을 받아 prestige point 15점을 모으는 게임. 2~3명.
+- [`sweet-workshop/`](https://lyklykly.github.io/boardgame-school/sweet-workshop/) — **Gem Workshop - Splendor** (영어로 플레이): gem token을 모아 development card를 사고, bonus로 할인을 받고, noble의 방문을 받아 prestige point 15점을 모으는 게임. 2~3명.
 - [`number-stairs/`](https://lyklykly.github.io/boardgame-school/number-stairs/) — **Number Stairs - The Game** (영어로 플레이): 2~99 숫자 카드 98장을 ascending 더미 2개, descending 더미 2개에 다 같이 내려놓는 협력 게임. backwards trick, 정확한 숫자 말하기 금지. 2~3명.
 - [`wild-patch/`](https://lyklykly.github.io/boardgame-school/wild-patch/) — **Wild Patch - Cascadia** (영어로 플레이): habitat tile과 wildlife token을 한 쌍씩 골라 environment를 넓히는 게임. Wildlife Scoring Card는 A 카드 기준. 2~3명, 20턴.
 

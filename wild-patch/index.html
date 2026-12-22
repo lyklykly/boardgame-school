@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Wild Patch tile game</title>
+<meta name="claude:search" content="Wild Patch is a cozy tile-laying and animal-drafting board game practice page in casual English. You pick a land tile and a critter, grow a hex map, and score critter patterns plus your biggest stretches of land. A picture walkthrough and quiz cover the rules and scoring, then you play with computer friends CP1 and CP2 while tiles fly to each map and a watching friend gives tips. Woodsy greens, pond blue and flower pink on a plain background, built for iPhone and iPad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#faf9f5,#262624);--panel:light-dark(#fff,#30302e);--panel2:light-dark(#f3f1e9,#3b3a37);--ink:light-dark(#1f1e1d,#f5f4ee);--mut:light-dark(#66645d,#b8b5a9);--line:light-dark(#dedbd0,#4b4a45);
+--pri:#2f6b4a;--prid:#1f4a33;--pt:light-dark(#2f6b4a,#8fd0a8);--sun:#f0b429;--bad:light-dark(#c02f45,#ff8c9b);--p1:light-dark(#b4531a,#f0a06a);--p2:light-dark(#6a4fb0,#b9a4f0);
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}#app{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1,h2,h3,.j,button,label{font-family:Fredoka,Nunito,sans-serif;font-weight:500}
+h1,h2,h3{line-height:1.1;margin:0}p{margin:0}
+button{font-size:16px;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg{display:block}
+.btn{min-height:46px;padding:8px 16px;border-radius:14px;background:var(--pri);color:#fff;font-size:18px;line-height:1.1;box-shadow:0 3px 0 var(--prid)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.ghost{background:var(--panel2);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.btn.sun{background:var(--sun);color:#3a2900;box-shadow:0 3px 0 #b98207}
+.btn:disabled{opacity:.4;pointer-events:none}
+.wrap{max-width:1080px;margin:0 auto;padding:calc(16px + var(--sat)) max(16px,var(--sar)) calc(28px + var(--sab)) max(16px,var(--sal))}
+.hero{display:grid;gap:22px;align-items:center}
+.hero h1{font-size:clamp(42px,9vw,64px);color:var(--pt)}.hero p{font-size:18px;margin-top:8px}
+.art svg{width:100%;max-height:44vh}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:90vh}.art{order:2}.art svg{max-height:74vh}}
+.menu,.opt{display:grid;gap:10px;margin-top:18px}.menu .btn{min-height:54px;font-size:21px}
+.opt>span{color:var(--mut)}
+.seg{display:flex;gap:4px;background:var(--panel2);padding:4px;border-radius:14px}
+.seg button{flex:1;min-height:44px;border-radius:11px}.seg [aria-pressed=true]{background:var(--pri);color:#fff}
+.tog{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);border-radius:14px;padding:6px 14px;min-height:48px}.tog input{width:24px;height:24px;accent-color:var(--pri)}
+.lhead,.navb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.navb{margin-top:16px}
+.lcard{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px;display:grid;gap:18px}
+.lcard h3{font-size:clamp(28px,6vw,38px);color:var(--pt);margin-bottom:10px}.tx{font-size:19px}
+.vis{background:var(--panel2);border-radius:18px;padding:14px;display:grid;place-items:center;gap:8px;min-height:210px;text-align:center}
+.vis svg.map{width:100%;height:220px}.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+@media(min-width:760px){.lcard{grid-template-columns:1.1fr 1fr;align-items:center;padding:26px}.vis svg.map{height:300px}}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:14px}.dots i{width:9px;height:9px;border-radius:9px;background:var(--line)}.dots .on{width:24px;background:var(--pri)}
+.qopt{display:block;width:100%;min-height:54px;margin-top:10px;border-radius:14px;border:2px solid var(--line);background:var(--panel);padding:8px 14px;text-align:left;font-size:18px}
+.qopt.right{border-color:#23854f;background:#d9f2e2;color:#123d25}.qopt.wrong{border-color:#c02f45;background:#fde3e6;color:#6b1220}
+.fb{margin:12px 0;font-size:17px}
+/* game */
+.game{height:100%;display:flex;flex-direction:column}
+.gbar{display:flex;align-items:center;gap:8px;background:var(--pri);color:#fff;padding:calc(6px + var(--sat)) max(10px,var(--sar)) 6px max(10px,var(--sal))}
+.gbar .t{flex:1;text-align:center;font-size:17px}.gbar button{min-height:40px;padding:0 12px;border-radius:11px;background:rgba(255,255,255,.2)}
+.gm{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px max(10px,var(--sar)) calc(8px + var(--sab)) max(10px,var(--sal))}
+.lc,.rc{display:contents}.gm>*,.lc>*,.rc>*{flex:none}
+.tabs{order:1;display:flex;gap:6px}.news{order:2}.mk{order:3}.mapbox{order:4}.act{order:5;position:sticky;bottom:0;z-index:4}.rules{order:6}.log{order:7}
+.tab{flex:1;min-height:48px;border-radius:13px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;color:var(--c)}
+.tab b{font-size:20px;font-weight:600;color:var(--ink)}.tab[aria-pressed=true]{border-color:var(--c);background:var(--panel2)}
+.tab i{font-style:normal;font-size:13px;color:var(--mut)}
+.news{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:9px 12px;min-height:62px;font-size:16px;line-height:1.4}
+.news ul{margin:4px 0 0;padding-left:20px;font-size:15px}.news .mut{color:var(--mut)}.news svg,.act .in svg{display:inline-block;vertical-align:middle}
+.mk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.mc{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:5px 3px;display:grid;justify-items:center;gap:2px}
+.mc button{width:100%;display:grid;place-items:center;border-radius:10px;min-height:44px}
+.mc .tl svg{width:min(72px,100%);height:74px}.mc .cr svg{width:42px;height:42px}
+.mc.on{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun)}.mc button.on{background:var(--sun)}
+.mc.off{opacity:.8;filter:grayscale(.2)}.mc.new{animation:pop .4s}
+@keyframes pop{from{transform:scale(.5);opacity:0}}@keyframes pu{50%{opacity:.35}}
+.mapbox{background:var(--panel2);border-radius:18px;height:max(300px,40vh);flex:none;position:relative}.mapbox svg.map{width:100%;height:100%}
+.mapbox .who{position:absolute;left:12px;top:8px;font-size:15px;color:var(--c)}
+.spot{cursor:pointer}.spot>path{fill:transparent;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:4 4}.spot.go>path{fill:color-mix(in srgb,var(--sun) 25%,transparent);stroke:var(--sun);stroke-width:2.2}.spot.hid>path{stroke:none}
+.pulse{animation:pu 1.1s infinite}.can{cursor:pointer}
+.act{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 -3px 14px rgba(0,0,0,.1)}
+.act .btn{flex:1 1 auto;padding:8px 12px}.act .in{flex:1 1 100%;font:500 16px/1.25 Fredoka,sans-serif}.act .in small{display:block;color:var(--mut);font:500 14px/1.3 Nunito,sans-serif}
+.rules,.log{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 12px}
+.log summary,.rules summary{min-height:38px;display:flex;align-items:center;cursor:pointer;font:500 16px Fredoka,sans-serif}.log ol{margin:0 0 8px;padding-left:22px;max-height:220px;overflow:auto;font-size:15px}
+.rl{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 10px;align-items:center;padding:4px 0;font-size:15px;line-height:1.35}.rl svg{width:38px;height:38px}
+@media(min-width:860px){.gm{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:14px;max-width:1300px;width:100%;margin:0 auto;padding-top:14px;align-items:start}
+ .lc,.rc{display:flex;flex-direction:column;gap:12px}.mapbox{height:calc(100vh - 170px);min-height:420px}.act{position:static;box-shadow:none}}
+.fly{position:fixed;left:0;top:0;z-index:80;pointer-events:none}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(20,20,18,.5);display:grid;align-items:end;justify-items:center}
+.sheet{background:var(--panel);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + var(--sab));display:grid;gap:10px}.sheet h3{font-size:28px;color:var(--pt)}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:24px}}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:center}td:first-child,th:first-child{text-align:left}th{font:500 16px Fredoka,sans-serif}tr.tot td{font:600 21px Fredoka,sans-serif;border:0}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:14px;font-size:16px;width:max-content;max-width:90vw;text-align:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><h1>Wild Patch</h1><p>Loading…</p></div></div>
+<script>
+{
+/* ===== data ===== */
+const KEY='wild-patch-v1',R=30,W=Math.sqrt(3)*R;
+const T=['w','m','p','r','f'],TN={w:'woods',m:'meadow',p:'pond',r:'rocks',f:'flowers'};
+const TC={w:'#2f6b4a',m:'#a8bf55',p:'#4a97c2',r:'#98938a',f:'#dd86a8'},TD={w:'#5d9a74',m:'#7d9434',p:'#a8d8ee',r:'#c9c5bc',f:'#ffd9e6'};
+const C=['frog','duck','hog','owl','bee'],CN={frog:'frog',duck:'duck',hog:'hedgehog',owl:'owl',bee:'bee'};
+const CS={
+ frog:['Frogs love a pile','Touching frogs score as a group: 1 / 3 / 6 / 10, then +3 each.'],
+ duck:['Ducks line up','Straight rows score 1 / 4 / 8 / 12. Four is the max.'],
+ hog:['Hedgehogs pair off','Exactly two touching = 4. Alone or three together = 0.'],
+ owl:['Owls want space','Owls that touch no other owl score 2 / 5 / 8 / 11, then +3 each.'],
+ bee:['Bees like variety','1 point for each different kind of critter touching the bee.']};
+const D=[[1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]];
+const PN=['You','CP1','CP2'],PC=['var(--pt)','var(--p1)','var(--p2)'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=i=>document.getElementById(i),app=$('app');
+const K=(q,r)=>q+','+r,U=k=>k.split(',').map(Number),hid=k=>'h'+k.replace(',','_');
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S,busy=false,toastT,wake=null,fast=false,saved='null',fresh=[];
+const def=()=>({screen:'home',step:0,q:{i:0,s:0,p:null},set:{speed:'normal',talk:true,pause:false,n:3,len:10},g:null});
+
+/* ===== drawing ===== */
+const pt=(i,rad=R)=>{const a=(-90+60*i)*Math.PI/180;return [(rad*Math.cos(a)).toFixed(2),(rad*Math.sin(a)).toFixed(2)]};
+const HEX='M'+[0,1,2,3,4,5].map(i=>pt(i).join(' ')).join('L')+'Z';
+const ANIMAL={
+frog:['#cfe9bd','#3f8f46','<ellipse cy="4" rx="13" ry="10" fill="#5fb55b"/><circle cx="-7" cy="-7" r="5" fill="#5fb55b"/><circle cx="7" cy="-7" r="5" fill="#5fb55b"/><circle cx="-7" cy="-7.500" r="2.300" fill="#1d2b1c"/><circle cx="7" cy="-7.500" r="2.300" fill="#1d2b1c"/><path d="M-7 5Q0 11 7 5" fill="none" stroke="#1f5226" stroke-width="2" stroke-linecap="round"/>'],
+duck:['#c4e6f3','#2a86a8','<path d="M-11 12Q-13-11 0-12Q12-11 10 3Q14 6 11 12Z" fill="#fff"/><circle cx="-4" cy="-4" r="2" fill="#222"/><circle cx="5" cy="-4" r="2" fill="#222"/><ellipse cx=".5" cy="3" rx="7" ry="3.600" fill="#f08a24"/>'],
+hog:['#f2dfc6','#80552f','<path d="M-15 8L-13 0L-15-4L-10-6L-10-12L-4-10L0-15L4-10L10-12L10-6L15-4L13 0L15 8Z" fill="#7a5236"/><ellipse cy="5" rx="9.500" ry="8.500" fill="#edc99c"/><circle cx="-4" cy="2.500" r="1.900" fill="#2a1a10"/><circle cx="4" cy="2.500" r="1.900" fill="#2a1a10"/><ellipse cy="7.500" rx="2.600" ry="2" fill="#2a1a10"/>'],
+owl:['#ded5f3','#6a4fa8','<path d="M-12-13L-5-9H5L12-13Q15 13 0 14Q-15 13-12-13Z" fill="#7d63b8"/><circle cx="-5.500" cy="-2" r="5.500" fill="#fff"/><circle cx="5.500" cy="-2" r="5.500" fill="#fff"/><circle cx="-5" cy="-2" r="2.500" fill="#1d1730"/><circle cx="5" cy="-2" r="2.500" fill="#1d1730"/><path d="M-2.500 3h5L0 7.500Z" fill="#f0b429"/>'],
+bee:['#fff0b8','#c98a00','<ellipse cx="-7" cy="-7" rx="6" ry="7" fill="#fff" stroke="#d6c88c"/><ellipse cx="7" cy="-7" rx="6" ry="7" fill="#fff" stroke="#d6c88c"/><ellipse cy="4" rx="11" ry="9.500" fill="#f7c02e"/><path d="M-10 8Q0 12 10 8M-9 10.500Q0 15 9 10.500" fill="none" stroke="#33260a" stroke-width="2.600"/><circle cx="-4" cy="2" r="1.900" fill="#33260a"/><circle cx="4" cy="2" r="1.900" fill="#33260a"/>']};
+const crG=(c,x=0,y=0,r=20)=>`<g transform="translate(${x} ${y}) scale(${r/20})"><circle r="19" fill="${ANIMAL[c][0]}" stroke="${ANIMAL[c][1]}" stroke-width="2.500"/>${ANIMAL[c][2]}</g>`;
+const crS=(c,s=40)=>`<svg viewBox="-21 -21 42 42" width="${s}" height="${s}" role="img" aria-label="${CN[c]}">${crG(c)}</svg>`;
+const leaf=(s=20)=>`<svg viewBox="-12 -12 24 24" width="${s}" height="${s}" role="img" aria-label="clover"><path d="M0 2Q3 9 6 11" stroke="#2f7d46" stroke-width="2" fill="none"/><circle cx="-4.500" cy="1" r="5" fill="#46a35f"/><circle cx="4.500" cy="1" r="5" fill="#46a35f"/><circle cy="-5.500" r="5" fill="#58b872"/></svg>`;
+function decor(t,x,y){const c=TD[t],p={w:'M-4 4L0-5L4 4Z',m:'M-3 4Q-4 0-5-2M0 4V-4M3 4Q4 0 5-2',p:'M-6 0Q-3-3 0 0T6 0',r:'M-5 4L-3-2L2-4L5 1L4 4Z',f:''}[t];
+ if(t==='f')return `<g transform="translate(${x} ${y})" fill="${c}"><circle cx="-2.500" r="2.200"/><circle cx="2.500" r="2.200"/><circle cy="-2.500" r="2.200"/><circle cy="2.500" r="2.200"/><circle r="1.400" fill="#f0b429"/></g>`;
+ const line=t==='m'||t==='p';return `<path transform="translate(${x} ${y})" d="${p}" fill="${line?'none':c}" stroke="${line?c:'none'}" stroke-width="1.700" stroke-linecap="round"/>`}
+const edgeT=(t,e)=>((e-t.rot+6)%6)<3?t.a:t.b;
+function tileG(t){
+ let s=`<path d="${HEX}" fill="${TC[t.b]}"/>`;
+ if(t.a!==t.b)s+=`<path d="M${[0,1,2,3].map(i=>pt((t.rot+i)%6).join(' ')).join('L')}Z" fill="${TC[t.a]}"/>`;
+ for(let e=0;e<6;e++){const a=(-60+60*e)*Math.PI/180;s+=decor(edgeT(t,e),(21*Math.cos(a)).toFixed(1),(21*Math.sin(a)).toFixed(1))}
+ s+=`<path d="${HEX}" fill="none" stroke="#fffdf6" stroke-width="1.800"/>`;
+ if(t.c)s+=crG(t.c,0,0,16);
+ else{const p={1:[[0,0,10]],2:[[-8.5,0,8],[8.5,0,8]],3:[[0,-7.5,7.5],[-8,6,7.5],[8,6,7.5]]}[t.ok.length];s+=t.ok.map((c,i)=>crG(c,...p[i])).join('')}
+ return s}
+const tileS=(t)=>`<svg viewBox="-31 -31 62 62" role="img" aria-label="${t.a===t.b?TN[t.a]:TN[t.a]+' and '+TN[t.b]} tile, fits ${t.ok.map(c=>CN[c]).join(', ')}">${tileG(t)}</svg>`;
+const XY=k=>{const[q,r]=U(k);return[W*(q+r/2),1.5*R*r]};
+const nb=k=>{const[q,r]=U(k);return D.map(d=>K(q+d[0],r+d[1]))};
+const open=b=>[...new Set(Object.keys(b).flatMap(nb))].filter(k=>!b[k]);
+/* o: spots, go, pv, gains{key:n}, best */
+function mapS(b,o={}){
+ const all=o.tight?Object.keys(b):[...Object.keys(b),...open(b)],xs=all.map(k=>XY(k)[0]),ys=all.map(k=>XY(k)[1]);
+ const x0=Math.min(...xs)-W/2-3,x1=Math.max(...xs)+W/2+3,y0=Math.min(...ys)-R-3,y1=Math.max(...ys)+R+3;
+ let s='';
+ if(!o.tight)for(const k of open(b)){const[x,y]=XY(k),pv=o.pv&&o.pv.k===k;
+  s+=pv?`<g id="${hid(k)}" class="spot" data-spot="${k}" transform="translate(${x} ${y})"><g>${tileG(o.pv.t)}</g><g fill="none"><path d="${HEX}" style="stroke:#f0b429;stroke-width:3.5;stroke-dasharray:none"/></g></g>`
+   :`<g id="${hid(k)}" class="spot ${o.go?'go':'hid'}" ${o.go?`data-spot="${k}" tabindex="0" role="button" aria-label="open spot"`:''} transform="translate(${x} ${y}) scale(.9)"><path d="${HEX}"/></g>`}
+ for(const k in b){const[x,y]=XY(k),g=o.gains&&k in o.gains;
+  s+=`<g id="${o.tight?'':hid(k)}" transform="translate(${x} ${y})" ${o.gains&&!g?'opacity=".75"':''} ${g?`class="can" data-drop="${k}" tabindex="0" role="button" aria-label="put it here, ${o.gains[k]} points"`:''}>${tileG(b[k])}${g?`<path class="pulse" d="${HEX}" fill="none" stroke="#f0b429" stroke-width="${o.best===k?6:3.5}"/><g transform="translate(0 -19)"><rect x="-12" y="-8" width="24" height="15" rx="7.500" fill="#f0b429"/><text y="4" text-anchor="middle" font-size="12" font-weight="600" font-family="Fredoka,sans-serif" fill="#3a2900">${o.gains[k]>=0?'+':'−'}${Math.abs(o.gains[k])}</text></g>`:''}</g>`}
+ return `<svg class="map" viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}">${s}</svg>`}
+const mini=l=>{const b={};l.forEach(([q,r,a,bb,rot,ok,c])=>b[K(q,r)]={a,b:bb,rot,ok,c:c||null});return b};
+
+/* ===== scoring ===== */
+function lands(b){ // biggest connected stretch of each land
+ const res={};
+ for(const t of T){let best=0;const seen=new Set();
+  for(const s in b){if(seen.has(s)||(b[s].a!==t&&b[s].b!==t))continue;let n=0;const st=[s];seen.add(s);
+   while(st.length){const k=st.pop();n++;nb(k).forEach((m,e)=>{if(b[m]&&!seen.has(m)&&edgeT(b[k],e)===t&&edgeT(b[m],(e+3)%6)===t){seen.add(m);st.push(m)}})}
+   best=Math.max(best,n)}res[t]=best}
+ return res}
+function groups(b,c){const seen=new Set(),out=[];for(const s in b){if(b[s].c!==c||seen.has(s))continue;let n=0;const st=[s];seen.add(s);while(st.length){const k=st.pop();n++;nb(k).forEach(m=>{if(b[m]&&b[m].c===c&&!seen.has(m)){seen.add(m);st.push(m)}})}out.push(n)}return out}
+function rows(b){ // take the longest straight row first
+ const left=new Set(Object.keys(b).filter(k=>b[k].c==='duck'));let sum=0;
+ while(left.size){let best=[];for(const k of left)for(let d=0;d<3;d++){const[q,r]=U(k),l=[k];for(let i=1;i<4;i++){const m=K(q+D[d][0]*i,r+D[d][1]*i);if(!left.has(m))break;l.push(m)}if(l.length>best.length)best=l}
+  best.forEach(k=>left.delete(k));sum+=[0,1,4,8,12][best.length]}
+ return sum}
+function crit(b){
+ const lone=groups(b,'owl').filter(n=>n===1).length;let bee=0;
+ for(const k in b)if(b[k].c==='bee')bee+=new Set(nb(k).map(m=>b[m]&&b[m].c).filter(Boolean)).size;
+ return {frog:groups(b,'frog').reduce((s,n)=>s+(n<5?[0,1,3,6,10][n]:10+3*(n-4)),0),duck:rows(b),hog:4*groups(b,'hog').filter(n=>n===2).length,owl:lone?3*lone-1:0,bee}}
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const score=p=>sum(lands(p.b))+sum(crit(p.b))+p.cl;
+function bonus(ps){const l=ps.map(p=>lands(p.b)),out=ps.map(()=>0);for(const t of T){const m=Math.max(...l.map(x=>x[t])),w=l.map((x,i)=>x[t]===m?i:-1).filter(i=>i>=0);w.forEach(i=>out[i]+=w.length>1?1:2)}return out}
+
+/* ===== setup ===== */
+const pickC=n=>shuffle(C.slice()).slice(0,n);
+function newGame(n,len){
+ const tiles=[];
+ T.forEach((t,i)=>{for(let j=0;j<3;j++)tiles.push({a:t,b:t,rot:0,ok:[C[(i+j*2)%5]],solo:1,c:null});
+  for(let k=i+1;k<5;k++)for(let j=0;j<6;j++)tiles.push({a:t,b:T[k],rot:Math.random()*6|0,ok:pickC(j%5<3?2:3),c:null})});
+ const ps=PN.slice(0,n).map(name=>{const t=shuffle(T.slice());return {name,cl:0,b:{'0,0':{a:t[0],b:t[0],rot:0,ok:pickC(1),solo:1,c:null},'0,1':{a:t[1],b:t[2],rot:1,ok:pickC(2),c:null},'-1,1':{a:t[3],b:t[4],rot:3,ok:pickC(3),c:null}}}});
+ return {n,len,ps,tiles:shuffle(tiles),bag:shuffle(C.flatMap(c=>Array(20).fill(c))),mt:[null,null,null,null],mcr:[null,null,null,null],turn:0,round:1,view:0,ph:'deal',ti:null,ci:null,pv:null,placed:null,mix:false,swapped:false,news:'',log:[],over:false}}
+const drawC=g=>{const c=g.bag.splice(Math.random()*g.bag.length|0,1)[0];return c};
+const same=g=>C.map(c=>[c,g.mcr.filter(x=>x===c).length]).find(x=>x[1]>=3);
+function fixFour(g){let did=false;while(g.mcr.every(c=>c&&c===g.mcr[0])){g.bag.push(...g.mcr);g.mcr=g.mcr.map(()=>drawC(g));did=true}return did}
+
+/* ===== planner (CPs and hints) ===== */
+const drops=(b,c)=>Object.keys(b).filter(k=>!b[k].c&&b[k].ok.includes(c));
+function bestDrop(b,c){const base=sum(crit(b));let r={v:0,k:null};
+ for(const k of drops(b,c)){b[k].c=c;const v=sum(crit(b))-base+(b[k].solo?1:0);
+  // small nudge: keep room for patterns that pay later
+  const near=nb(k).filter(m=>b[m]).length,h=c==='bee'?near*.3:c==='hog'?.8:c==='owl'?.3:.4;b[k].c=null;
+  if(v+h>r.v){r={v:v+h,k,pts:v-(b[k].solo?1:0)}}}
+ return r}
+function bestTile(b,t){const base=sum(lands(b));let r={v:-1};
+ for(const k of open(b))for(let rot=0;rot<(t.a===t.b?1:6);rot++){const x={...t,rot};b[k]=x;let m=0;nb(k).forEach((n,e)=>{if(b[n])m+=edgeT(x,e)===edgeT(b[n],(e+3)%6)?1:0});
+  const g=sum(lands(b))-base,v=g+m*.2+nb(k).filter(n=>b[n]).length*.12;delete b[k];if(v>r.v)r={v,k,rot,gain:g}}
+ return r}
+function plan(g,pi,o={}){const p=g.ps[pi],b=JSON.parse(JSON.stringify(p.b));let best=null;
+ for(let ti=0;ti<4;ti++){if(o.ti!=null&&o.ti!==ti||!g.mt[ti])continue;const t=bestTile(b,g.mt[ti]);b[t.k]={...g.mt[ti],rot:t.rot};
+  for(let ci=0;ci<4;ci++){const free=o.mix||(o.cp&&p.cl>0);if(o.ci!=null?o.ci!==ci:!free&&ci!==ti)continue;
+   const d=bestDrop(b,g.mcr[ci]),v=t.v+d.v-(ci!==ti&&!o.mix?2.5:0)+(o.cp?Math.random()*1.6:0);if(!best||v>best.v)best={v,ti,ci,k:t.k,rot:t.rot,gain:t.gain,ck:d.k,pts:d.pts||0,solo:d.k&&b[d.k].solo}}
+  delete b[t.k]}
+ return best}
+
+/* ===== helpers ===== */
+const spd=()=>fast?.05:reduce?.3:{slow:1.6,normal:1,fast:.4}[S.set.speed]||1;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*spd()));
+function save(){if(busy)return;saved=JSON.stringify(S);try{localStorage.setItem(KEY,saved)}catch(e){}}
+function toast(t){clearTimeout(toastT);document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);toastT=setTimeout(()=>d.remove(),2300)}
+function fly(a,b,html,w,ms=750){if(!a||!b)return Promise.resolve();const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),d=document.createElement('div');d.className='fly';d.innerHTML=html;d.style.width=w+'px';document.body.append(d);
+ const h=d.offsetHeight,at=(r,s)=>`translate(${r.left+r.width/2-w/2}px,${r.top+r.height/2-h/2}px) scale(${s})`,t=Math.max(30,ms*spd());d.style.transform=at(x,1);d.getBoundingClientRect();d.style.transition=`transform ${t}ms cubic-bezier(.45,0,.25,1)`;d.style.transform=at(y,Math.min(1.4,Math.max(.6,y.width/w)));
+ return new Promise(r=>setTimeout(()=>{d.remove();r()},t+20))}
+function sheet(h){close();const o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML=`<div class="sheet" role="dialog">${h}</div>`;o.onclick=e=>{if(e.target===o||e.target.closest('[data-close]'))return close();click(e)};o.onchange=change;document.body.append(o)}
+function close(){$('ov')?.remove()}
+const say=h=>{const g=S.g;g.news=h;g.log.push(h);if(g.log.length>90)g.log.shift()};
+const who=i=>`<b style="color:${PC[i]}">${PN[i]}</b>`;
+const an=c=>(/^[aeiou]/.test(CN[c])?'an ':'a ')+CN[c];
+const tname=t=>t.a===t.b?TN[t.a]:TN[t.a]+'/'+TN[t.b];
+const speedSeg=()=>`<div class="seg">${[['slow','Chill'],['normal','Normal'],['fast','Fast']].map(([k,n])=>`<button data-speed="${k}" aria-pressed="${S.set.speed===k}">${n}</button>`).join('')}</div>`;
+const togs=()=>`<label class="tog">Table talk<input type="checkbox" data-tog="talk" ${S.set.talk?'checked':''}></label><label class="tog">Pause after each CP turn<input type="checkbox" data-tog="pause" ${S.set.pause?'checked':''}></label>`;
+const rulesH=()=>C.map(c=>`<div class="rl">${crS(c,38)}<div><b class="j">${CS[c][0]}</b><br>${CS[c][1]}</div></div>`).join('')+`<div class="rl"><svg viewBox="-31 -31 62 62">${tileG({a:'w',b:'p',rot:0,ok:[]  ,c:'frog'})}</svg><div><b class="j">Land</b><br>Your biggest connected stretch of each land = 1 per tile. Biggest at the table gets +2 (tied: +1 each).</div></div><div class="rl">${leaf(34)}<div><b class="j">Clovers</b><br>1 point each if you still have them at the end.</div></div>`;
+
+/* ===== home, walkthrough, quiz ===== */
+const HERO=mini([[0,0,'w','w',0,['owl'],'owl'],[1,0,'w','p',4,['duck'],'duck'],[2,0,'p','m',4,['duck'],'duck'],[-1,0,'r','w',4,['hog','owl']],[0,1,'p','p',0,['frog'],'frog'],[1,1,'p','f',4,['bee'],'bee'],[-1,1,'m','p',4,['hog'],'hog'],[-2,1,'r','m',4,['hog'],'hog'],[0,-1,'r','w',5,['bee','frog','owl']],[1,-1,'w','f',5,['frog','bee']],[-1,2,'m','f',2,['bee','duck']],[0,2,'f','f',0,['bee']],[2,-1,'f','m',5,['owl'],'owl']]);
+const homeV=()=>`<div class="wrap hero"><div class="art">${mapS(HERO,{tight:1})}</div><div><h1>Wild Patch</h1><p>Grab a tile, grab a critter, grow your patch.<br>Give the critters what they want and stack up points!</p>
+ <div class="menu"><button class="btn sun" data-go="play">Let's play!</button>${S.g&&!S.g.over?'<button class="btn ghost" data-go="resume">Keep playing</button>':''}<button class="btn" data-go="learn">How do you play?</button><button class="btn ghost" data-go="quiz">Quick quiz</button></div>
+ <div class="opt"><span>Who's in?</span><div class="seg"><button data-n="2" aria-pressed="${S.set.n===2}">Me + CP1</button><button data-n="3" aria-pressed="${S.set.n===3}">Me + CP1 + CP2</button></div>
+ <span>How long?</span><div class="seg"><button data-len="10" aria-pressed="${S.set.len===10}">Quick, 10 turns</button><button data-len="20" aria-pressed="${S.set.len===20}">Full, 20 turns</button></div>
+ <span>Speed</span>${speedSeg()}${togs()}</div></div></div>`;
+const vm=(l,cap)=>`${mapS(mini(l),{tight:1})}<div class="j">${cap}</div>`;
+const demoT={a:'w',b:'p',rot:0,ok:['frog','owl'],c:null};
+const PAT={frog:[[0,0,'p','p',0,[],'frog'],[1,0,'p','m',4,[],'frog'],[0,1,'m','p',4,[],'frog']],duck:[[0,0,'p','p',0,[],'duck'],[1,0,'p','m',4,[],'duck'],[2,0,'m','m',0,[],'duck']]};
+const LS=[
+ ['So, what is this?',"Everybody's building their own little patch of land.<br>Each turn you take <b>one tile</b> and <b>one critter</b>.<br>Most points at the end wins. Easy!",()=>`<div class="row"><div style="width:110px">${tileS(demoT)}</div><span class="big j">+</span>${crS('frog',72)}</div>`],
+ ['Pick a pair','There are four pairs on the table.<br>The tile and the critter under it <b>come together</b>.<br>So sometimes you gotta take the okay tile to get the good critter.',()=>`<div class="row">${[['w','p','frog'],['m','f','bee'],['r','w','owl']].map(([a,b,c])=>`<div style="width:78px;display:grid;justify-items:center;gap:6px">${tileS({a,b,rot:0,ok:[c,'duck'],c:null})}${crS(c,46)}</div>`).join('')}</div>`],
+ ['Put the tile down','It just has to <b>touch</b> your patch. Spin it however you want.<br>Try to connect the <b>same land</b>: your biggest stretch of each one scores.',()=>vm([[0,0,'w','w',0,['owl']],[1,0,'w','p',4,['duck','frog']],[0,1,'w','m',5,['hog','bee']]],'3 woods connected = 3 points')],
+ ['Drop the critter','The little faces show <b>who can live there</b>.<br>One critter per tile, and it stays put.<br>No room? Let it go, no big deal.',()=>vm([[0,0,'m','p',0,['frog','hog','bee']],[1,0,'p','p',0,['duck'],'duck']],'frog, hedgehog or bee fits on the left')],
+ ['Frogs and ducks','<b>Frogs</b> want one big pile.<br><b>Ducks</b> want a straight row, up to four.',()=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%"><div>${vm(PAT.frog,'3 in a pile = 6')}</div><div>${vm(PAT.duck,'3 in a row = 8')}</div></div>`],
+ ['Hedgehogs and owls','<b>Hedgehogs</b> want exactly one buddy. A third one ruins it!<br><b>Owls</b> want no other owl next door.',()=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%"><div>${vm([[0,0,'m','m',0,[],'hog'],[1,0,'m','w',4,[],'hog']],'a pair = 4')}</div><div>${vm([[0,0,'w','w',0,[],'owl'],[1,0,'r','w',0,['bee']],[2,0,'r','r',0,[],'owl']],'2 loners = 5')}</div></div>`],
+ ['Bees','A <b>bee</b> gets 1 point for each <b>different kind</b> of critter around it.<br>So drop it in the middle of the party.',()=>vm([[0,0,'f','f',0,[],'bee'],[1,0,'f','p',4,[],'duck'],[-1,0,'w','f',4,[],'owl'],[0,1,'m','f',5,[],'frog'],[0,-1,'m','f',2,[],'frog']],'duck, owl, frog = 3')],
+ ['Clovers','Put a critter on a <b>one-land tile</b> and you get a clover.<br>Spend it to <b>mix and match</b>: any tile, any critter.<br>Or sit on it for 1 point.',()=>`<div class="row"><div style="width:100px">${tileS({a:'f',b:'f',rot:0,ok:['bee'],c:'bee'})}</div><span class="j">→</span>${leaf(70)}</div>`],
+ ['Counting up','Critters + biggest stretch of each land + clovers.<br>Whoever has the <b>biggest stretch at the table</b> gets +2 for that land.<br>Highest total wins!',()=>`<div class="j" style="font-size:22px;line-height:1.7">critters 24<br>land 15 (+4 bonus)<br>clovers 2<br><b style="font-size:34px;color:var(--pt)">= 45</b></div>`]];
+const learnV=()=>{const i=S.step,[h,x,v]=LS[i];return `<div class="wrap"><div class="lhead"><button class="btn ghost" data-go="${S.g&&!S.g.over?'resume':'home'}">${S.g&&!S.g.over?'Back to the game':'Home'}</button><span class="j">${i+1} / ${LS.length}</span></div><div class="lcard"><div class="vis">${v()}</div><div><h3>${h}</h3><p class="tx">${x}</p></div></div><div class="dots">${LS.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="navb"><button class="btn ghost" data-step="-1" ${i?'':'disabled'}>Back</button>${i<LS.length-1?'<button class="btn" data-step="1">Next</button>':'<button class="btn sun" data-go="quiz">Quiz me!</button>'}</div></div>`};
+const QZ=[
+ ['What do you take on your turn?',['Just a tile','One tile and one critter','Two critters'],1,'Yep, they come as a pair.'],
+ ['Three hedgehogs all touching. How many points?',['0','4','6'],0,'They only like pairs. Three is a crowd!',()=>vm([[0,0,'m','m',0,[],'hog'],[1,0,'m','m',0,[],'hog'],[0,1,'m','m',0,[],'hog']],'')],
+ ['How much is this frog pile worth?',['3','6','8'],1,'Three frogs touching = 6.',()=>vm(PAT.frog,'')],
+ ["What's this bee worth?",['2','3','4'],0,'Duck and frog. Two kinds, so 2. The second frog adds nothing.',()=>vm([[0,0,'f','f',0,[],'bee'],[1,0,'f','p',4,[],'duck'],[0,1,'m','f',5,[],'frog'],[-1,0,'w','f',4,[],'frog']],'')],
+ ['Two owls right next to each other?',["Aww, nice",'Neither one scores'],1,'Owls need their space.'],
+ ['What can you do with a clover?',['Mix any tile with any critter','Take an extra turn','Move a critter'],0,'Or keep it for 1 point at the end.'],
+ ['Your critter fits nowhere. Now what?',['You lose your turn','Let it go, no penalty'],1,'It goes back in the bag and you still keep the tile.']];
+function quizV(){const q=S.q,top=`<div class="lhead"><button class="btn ghost" data-go="home">Home</button><span class="j">${Math.min(q.i+1,QZ.length)} / ${QZ.length}</span></div>`;
+ if(q.i>=QZ.length)return `<div class="wrap">${top}<div class="lcard"><div class="vis"><div class="row">${C.map(c=>crS(c,54)).join('')}</div></div><div><h3>${q.s} out of ${QZ.length}!</h3><p class="tx">${q.s>5?"You're good. Let's go!":q.s>3?"Not bad! You'll get the rest as we play.":'Wanna look at the rules one more time?'}</p><div class="menu"><button class="btn sun" data-go="play">Let's play!</button><button class="btn ghost" data-go="learn">Rules again</button><button class="btn ghost" data-again>Try again</button></div></div></div></div>`;
+ const[t,o,a,e,v]=QZ[q.i],d=q.p!=null;
+ return `<div class="wrap">${top}<div class="lcard">${`<div class="vis">${v?v():`<div class="row">${C.map(c=>crS(c,54)).join('')}</div>`}</div>`}<div><h3 style="color:var(--ink);font-size:26px">${t}</h3>${o.map((x,j)=>`<button class="qopt ${d&&j===a?'right':d&&j===q.p?'wrong':''}" data-ans="${j}" ${d?'disabled':''}>${x}</button>`).join('')}${d?`<p class="fb"><b>${q.p===a?'Yep!':'Not quite.'}</b> ${e}</p><button class="btn" data-qnext>Next</button>`:''}</div></div></div>`}
+
+/* ===== game view ===== */
+const mine=()=>{const g=S.g;return g&&!busy&&!g.over&&g.turn===0&&g.ph!=='deal'};
+function talk(g){if(!S.set.talk||!mine()||g.why)return'';const p=g.round%PN.slice(1,g.n).length+1;
+ const l=g.ph==='pick'?(same(g)&&!g.swapped?'Three of the same? You can swap those out.':['So, which one are you taking?',"Your turn! What are you going for?","Ooh, I kinda want one of those."][g.round%3]):g.ph==='tile'?(g.pv?'Looks good. You can spin it, you know.':"Where's that one going?"):'And who gets the critter?';
+ return `<div class="mut">${who(p)}: “${l}”</div>`}
+function gameV(){
+ const g=S.g,me=mine(),v=g.view,p=g.ps[v],o={};let info='',btn='',best=g.hintK;
+ if(me&&v===0){
+  if(g.ph==='tile'){o.go=1;const t=g.mt[g.ti];if(g.pv){const x={...t,rot:g.pv.rot},b=p.b,was=sum(lands(b));b[g.pv.k]=x;const gain=sum(lands(b))-was;delete b[g.pv.k];o.pv={k:g.pv.k,t:x};info=`+${gain} land here<small>Tap it again to spin it</small>`}
+   else info='Tap a glowing spot<small>It has to touch your patch</small>';
+   btn=`<button class="btn ghost" data-back>Put it back</button>${g.pv?`${t.a!==t.b?'<button class="btn ghost" data-spin>Spin</button>':''}<button class="btn" data-put>Right here</button>`:'<button class="btn ghost" data-hint>Any tips?</button>'}`}
+  else if(g.ph==='crit'){const c=g.mcr[g.ci],base=sum(crit(p.b));o.gains={};o.best=best;for(const k of drops(p.b,c)){p.b[k].c=c;o.gains[k]=sum(crit(p.b))-base;p.b[k].c=null}
+   const n=Object.keys(o.gains).length;if(!n)o.gains=null;info=`${crS(c,30)} ${n?`Where does the ${CN[c]} go?`:`No room for ${an(c)}`}<small>${CS[c][0]}</small>`;btn=`<button class="btn ghost" data-back>Undo</button>${n?'<button class="btn ghost" data-hint>Any tips?</button>':''}<button class="btn ghost" data-skipc>Let it go</button>`}
+ }
+ if(me&&g.ph==='pick'){const cl=g.ps[0].cl,s=same(g);info=g.mix?`${g.ti==null?'Pick any tile':'Now pick any critter'}<small>Costs 1 clover</small>`:`Pick a pair<small>${leaf(16)} ${cl} clover${cl===1?'':'s'}</small>`;
+  btn=`${s&&!g.swapped?`<button class="btn ghost" data-swap>Swap the ${CN[s[0]]}s</button>`:''}${g.mix?'<button class="btn ghost" data-mix>Never mind</button>':cl?'<button class="btn ghost" data-mix>Mix &amp; match</button>':''}${g.mix?'':'<button class="btn ghost" data-hint>Any tips?</button>'}`}
+ if(g.over){info='Game over!';btn='<button class="btn sun" data-res>Who won?</button>'}
+ else if(wake){info=`See what ${PN[g.turn]} did?`;btn='<button class="btn" data-ok>Got it</button>'}
+ else if(g.ph==='deal'){info='Setting up…';btn='<button class="btn ghost" data-fast>Skip</button>'}
+ else if(!me)info=g.turn?`${PN[g.turn]} is thinking…`:'Nice…';
+ else if(v!==0){info=`Peeking at ${PN[v]}'s patch`;btn='<button class="btn" data-view="0">Back to mine</button>'}
+ const mk=g.mt.map((t,i)=>{const on=!g.mix&&g.ti===i&&(g.ci===i||g.ci==null)||g.hintM===i,off=me&&g.ph!=='pick'&&g.ti!==i&&g.ci!==i;
+  return `<div class="mc ${on?'on':''} ${off?'off':''} ${fresh.includes(i)?'new':''}"><button class="tl ${g.ti===i&&!on?'on':''}" id="mt${i}" data-mt="${i}">${t?tileS({...t,c:null}):''}</button><button class="cr ${g.ci===i&&!on?'on':''}" id="mc${i}" data-mc="${i}">${g.mcr[i]?crS(g.mcr[i],42):''}</button></div>`}).join('');
+ return `<div class="game"><div class="gbar"><button data-menu>Menu</button><div class="t j">Turn ${Math.min(g.round,g.len)} of ${g.len} · ${g.over?'done':g.turn?PN[g.turn]+"'s turn":'your turn'}</div><button data-go="learn">Rules</button></div>
+ <div class="gm"><div class="lc"><div class="tabs">${g.ps.map((x,i)=>`<button class="tab" style="--c:${PC[i]}" data-view="${i}" aria-pressed="${v===i}">${PN[i]} <b>${score(x)}</b><i>${x.cl?leaf(16):''}</i></button>`).join('')}</div>
+ <div class="mapbox" style="--c:${PC[v]}"><span class="who j">${v?PN[v]+"'s patch":'Your patch'}</span>${mapS(p.b,o)}</div></div>
+ <div class="rc"><div class="news" aria-live="polite">${g.news}${g.why||''}${talk(g)}</div><div class="mk" id="mk">${mk}</div>
+ <div class="act"><div class="in">${info}</div>${btn}</div>
+ <details class="rules" ${innerWidth>859?'open':''}><summary>What scores?</summary>${rulesH()}</details>
+ <details class="log"><summary>What's happened so far</summary><ol reversed>${g.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ol></details></div></div></div>`}
+function render(){const y=document.querySelector('.gm')?.scrollTop;app.innerHTML=S.screen==='learn'?learnV():S.screen==='quiz'?quizV():S.screen==='game'&&S.g?gameV():homeV();const m=document.querySelector('.gm');if(m&&y)m.scrollTop=y;fresh=[];save()}
+
+/* ===== turn flow ===== */
+const live=g=>S.g===g&&S.screen==='game';
+function clearTurn(g){Object.assign(g,{ti:null,ci:null,pv:null,placed:null,mix:false,swapped:false,hintK:null,hintM:null,why:''})}
+async function deal(){const g=S.g;busy=true;say("Okay, everybody gets a little starter patch.");render();await sleep(1100);if(!live(g))return;say('And four pairs in the middle.');render();
+ for(let i=0;i<4;i++){g.mt[i]=g.tiles.pop();g.mcr[i]=drawC(g);fresh=[i];render();await sleep(420);if(!live(g))return}
+ fixFour(g);g.ph='pick';fast=false;busy=false;say(`All set! ${who(0)} go first.`);render()}
+async function lay(g,pi,k,rot){const t={...g.mt[g.ti],rot};await fly($('mt'+g.ti),$(hid(k)),tileS(t),72);g.ps[pi].b[k]=t;g.placed=k}
+async function finishTurn(ck){ // ck: tile that gets the critter, or null
+ const g=S.g,pi=g.turn,p=g.ps[pi],c=g.mcr[g.ci];busy=true;g.why='';g.hintK=null;let msg;
+ if(ck){const was=sum(crit(p.b));await fly($('mc'+g.ci),$(hid(ck)),crS(c,42),42);if(!live(g))return;p.b[ck].c=c;const d=sum(crit(p.b))-was;msg=`${who(pi)} ${pi?'puts':'put'} ${an(c)} down${d>0?`. That's +${d}!`:d<0?`. Oof, ${d}.`:'.'}`;if(p.b[ck].solo){p.cl++;msg+=` And a clover ${leaf(18)}`}}
+ else{g.bag.push(c);msg=`${who(pi)} ${pi?'lets':'let'} the ${CN[c]} go.`}
+ if(g.ti!==g.ci)p.cl--;
+ const a=g.ti,b=g.ci;g.mt[a]=g.tiles.pop()||null;g.mcr[b]=drawC(g);fresh=[...new Set([a,b])];g.ti=g.ci=null;
+ if(fixFour(g))msg+=' Four of a kind on the table, so we swapped them all.';
+ say(msg);g.ph='wait';render();await sleep(1000);if(!live(g))return;
+ if(pi&&S.set.pause){await new Promise(r=>{wake=r;render()});wake=null;if(!live(g))return}
+ clearTurn(g);g.turn=(pi+1)%g.n;if(!g.turn)g.round++;
+ if(g.round>g.len){g.over=true;busy=false;g.view=0;say("And that's the game! Let's count it up.");render();return results()}
+ g.ph='pick';
+ if(!g.turn){busy=false;g.view=0;g.news=msg+(g.round===g.len?' <b>Last turn!</b>':'');render()}else{busy=false;save();cpTurn()}}
+async function cpTurn(){const g=S.g,pi=g.turn;busy=true;g.view=pi;g.news=`${who(pi)}: “${['Hmm, let me see…','Okay, my turn.','Ooh, what do we have here…'][(g.round+pi)%3]}”`;render();await sleep(900);if(!live(g))return;
+ const s=same(g),pl0=plan(g,pi,{cp:1});
+ if(s&&pl0.pts<2){g.mcr=g.mcr.map(c=>{if(c!==s[0])return c;g.bag.push(c);return null}).map(c=>c||drawC(g));fixFour(g);fresh=[0,1,2,3];say(`${who(pi)}: “Too many ${CN[s[0]]}s. I'm swapping those.”`);render();await sleep(1000);if(!live(g))return}
+ const pl=plan(g,pi,{cp:1});g.ti=pl.ti;g.ci=pl.ci;const t=g.mt[pl.ti],c=g.mcr[pl.ci];
+ say(`${who(pi)}: “${pl.ti!==pl.ci?`I'm using a clover. ${tname(t)} tile with the ${CN[c]}.`:pl.pts>=3?`Yes! I've been waiting for ${an(c)}.`:pl.gain>=2?`I need that ${tname(t)} tile.`:`I'll take the ${tname(t)} one with the ${CN[c]}.`}”`);render();await sleep(1100);if(!live(g))return;
+ await lay(g,pi,pl.k,pl.rot);if(!live(g))return;render();await sleep(450);if(!live(g))return;await finishTurn(pl.ck)}
+function results(){const g=S.g,bo=bonus(g.ps),cs=g.ps.map(p=>crit(p.b)),ls=g.ps.map(p=>lands(p.b)),tot=g.ps.map((p,i)=>score(p)+bo[i]),m=Math.max(...tot),win=tot.map((t,i)=>t===m?i:-1).filter(i=>i>=0);
+ const row=(h,f,c='')=>`<tr class="${c}"><td>${h}</td>${g.ps.map((_,i)=>`<td>${f(i)}</td>`).join('')}</tr>`;
+ sheet(`<h3>${win.length>1?"It's a tie!":win[0]===0?'You win!':PN[win[0]]+' wins!'}</h3><p>${win.includes(0)?'GG! That patch looks great.':'Good game! Run it back?'}</p><table><thead><tr><th></th>${g.ps.map((_,i)=>`<th style="color:${PC[i]}">${PN[i]}</th>`).join('')}</tr></thead><tbody>${C.map(c=>row(CN[c]+'s',i=>cs[i][c])).join('')}${T.map(t=>row(TN[t],i=>ls[i][t])).join('')}${row('biggest land bonus',i=>bo[i])}${row('clovers',i=>g.ps[i].cl)}${row('Total',i=>tot[i],'tot')}</tbody></table><div class="row"><button class="btn ghost" data-close>Look at the patches</button><button class="btn sun" data-go="play">Play again</button></div>`)}
+
+/* ===== my moves ===== */
+function choose(i,part){const g=S.g;if(!mine())return toast(g.over?"Game's over!":"Hang on, it's not your turn yet!");if(g.ph==='crit')return toast('You already put the tile down.');
+ g.why='';g.hintM=null;g.view=0;
+ if(g.mix){if(g.ph==='tile')return;if(part==='t')g.ti=i;else g.ci=i;if(g.ti==null||g.ci==null)return render();if(g.ti===g.ci)g.mix=false}else g.ti=g.ci=i;
+ g.pv=null;g.ph='tile';g.news=`You're taking the <b>${tname(g.mt[g.ti])}</b> tile and the <b>${CN[g.mcr[g.ci]]}</b>.`;render()}
+function back(){const g=S.g;g.why='';g.hintK=null;if(g.ph==='crit'){const t=g.ps[0].b[g.placed];g.pv={k:g.placed,rot:t.rot};delete g.ps[0].b[g.placed];g.placed=null;g.ph='tile'}else{g.ti=g.ci=g.pv=null;g.mix=false;g.ph='pick';g.news='Okay, pick again.'}render()}
+async function put(){const g=S.g,{k,rot}=g.pv;busy=true;await lay(g,0,k,rot);if(!live(g))return;busy=false;g.pv=null;g.why='';g.ph='crit';const c=g.mcr[g.ci];g.news=`Tile's down. Now the <b>${CN[c]}</b>.`;render()}
+function hint(){const g=S.g,why=[],b=g.ps[0].b;let head;const land=pl=>{const w=lands(b);b[pl.k]={...g.mt[pl.ti],rot:pl.rot};const a=lands(b);delete b[pl.k];T.filter(t=>a[t]>w[t]).forEach(t=>why.push(`Your ${TN[t]} ${t==='r'||t==='w'||t==='f'?'go':'goes'} from ${w[t]} to ${a[t]}.`))};
+ const cw=(c,pts,k)=>{if(!k)return why.push(`There's no good spot for the ${CN[c]}, but you can just let it go.`);why.push(pts>0?`The ${CN[c]} gets you +${pts} right away.`:`The ${CN[c]} doesn't score yet, but it's a start.`);why.push(CS[c][0]+': '+CS[c][1].charAt(0).toLowerCase()+CS[c][1].slice(1))};
+ if(g.ph==='pick'){const pl=plan(g,0);g.hintM=pl.ti;head=`I'd take the <b>${tname(g.mt[pl.ti])}</b> tile with the <b>${CN[g.mcr[pl.ci]]}</b>.`;land(pl);cw(g.mcr[pl.ci],pl.pts,pl.ck);if(pl.solo)why.push('It can sit on a one-land tile, so you get a clover too.')}
+ else if(g.ph==='tile'){const pl=plan(g,0,{ti:g.ti,ci:g.ci});g.pv={k:pl.k,rot:pl.rot};head="Put it right there. See how it lines up?";land(pl);if(!why.length)why.push('Nothing connects yet, but it leaves you room to grow.')}
+ else{const c=g.mcr[g.ci],d=bestDrop(b,c);g.hintK=d.k;if(d.k){head='The thick gold one. Go for it.';cw(c,d.pts,d.k);if(b[d.k].solo)why.push("It's a one-land tile, so you get a clover too.")}else{head="I'd let that one go.";why.push('Every spot would cost you points.')}}
+ g.news=`<b>Sam</b> (watching): “${head}”`;g.why=`<ul>${why.map(w=>`<li>${w}</li>`).join('')}</ul>`;render()}
+function menu(){sheet(`<h3>Menu</h3>${speedSeg()}${togs()}<button class="btn ghost" data-go="learn">Rules again</button><button class="btn ghost" data-go="play">New game</button><button class="btn ghost" data-go="home">Home</button><button class="btn" data-close>Back to the game</button>`)}
+function go(w){close();if(wake){const r=wake;wake=null;r()}
+ if(busy&&S.g&&w!=='play'){const keep=S.set;S=JSON.parse(saved);S.set=keep;busy=false}
+ if(w==='play'){S.g=newGame(S.set.n,S.set.len);S.screen='game';busy=false;fast=false;render();return deal()}
+ if(w==='resume'){S.screen='game';render();return resume()}
+ if(w==='quiz')S.q={i:0,s:0,p:null};if(w==='learn')S.step=0;S.screen=w;render();scrollTo(0,0)}
+function resume(){const g=S.g;if(!g||g.over)return;if(g.ph==='deal'){S.g=newGame(g.n,g.len);render();return deal()}if(g.turn)cpTurn()}
+function click(e){const t=e.target.closest('button,[data-spot],[data-drop]');if(!t)return;const d=t.dataset,g=S.g,has=k=>k in d;
+ if(d.go)return go(d.go);
+ if(d.speed){S.set.speed=d.speed;save();if($('ov')){t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t))}else render();return}
+ if(d.n){S.set.n=+d.n;return render()}if(d.len){S.set.len=+d.len;return render()}
+ if(d.step){S.step=Math.max(0,Math.min(LS.length-1,S.step+ +d.step));render();return scrollTo(0,0)}
+ if(d.ans!=null){S.q.p=+d.ans;if(S.q.p===QZ[S.q.i][2])S.q.s++;return render()}if(has('qnext')){S.q.i++;S.q.p=null;render();return scrollTo(0,0)}if(has('again')){S.q={i:0,s:0,p:null};return render()}
+ if(!g||S.screen!=='game')return;
+ if(has('menu'))return menu();if(has('res'))return results();if(has('ok'))return wake&&wake();if(has('fast')){fast=true;return}
+ if(d.view!=null){if(busy)return toast('One sec, watch this one.');g.view=+d.view;return render()}
+ if(d.mt!=null)return choose(+d.mt,'t');if(d.mc!=null)return choose(+d.mc,'c');
+ if(!mine())return;
+ if(d.spot){if(g.pv&&g.pv.k===d.spot)g.pv.rot=(g.pv.rot+1)%6;else g.pv={k:d.spot,rot:g.pv?g.pv.rot:g.mt[g.ti].rot};return render()}
+ if(has('spin')){g.pv.rot=(g.pv.rot+1)%6;return render()}if(has('put'))return put();if(has('back'))return back();if(has('hint'))return hint();
+ if(d.drop)return finishTurn(d.drop);if(has('skipc'))return finishTurn(null);
+ if(has('mix')){g.mix=!g.mix;g.ti=g.ci=null;g.hintM=null;g.why='';return render()}
+ if(has('swap')){const s=same(g);if(!s)return;g.mcr=g.mcr.map(c=>{if(c!==s[0])return c;g.bag.push(c);return null}).map(c=>c||drawC(g));fixFour(g);g.swapped=true;g.ti=g.ci=null;g.hintM=null;g.why='';fresh=[0,1,2,3];say(`${who(0)} swap out the ${CN[s[0]]}s.`);return render()}}
+function change(e){const k=e.target.dataset.tog;if(k){S.set[k]=e.target.checked;save()}}
+app.addEventListener('click',click);app.addEventListener('change',change);
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-spot],[data-drop]')){e.preventDefault();click(e)}});
+function start(d){let s=d&&d.screen?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ S=Object.assign(def(),s||{});S.set=Object.assign(def().set,S.set);window.claude?.hot?.snapshot?.(()=>JSON.parse(saved));render();if(S.screen==='game')resume()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

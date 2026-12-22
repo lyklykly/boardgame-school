@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0fa38f">
 <title>Number Stairs card game</title>
-<meta name="claude:search" content="Number Stairs is a cooperative card game practice page in casual English: everyone works as one team to play all 98 number cards (2 to 99) onto two piles that go up and two that go down. A picture tutorial and quiz cover the ten-back move, table talk rules and scoring, then you play with computer friends CP1 and CP2 while cards fly across a teal, indigo and sunflower table. Built for iPhone and iPad; good for picking up everyday board-game English.">
+<meta name="claude:search" content="Number Stairs is a practice page for the cooperative card game The Game in casual English, with the real rules, scoring and vocabulary: everyone works as one team to play all 98 number cards (2 to 99) onto two ascending and two descending piles. A picture tutorial and quiz cover the backwards trick, table talk rules and scoring, then you play with computer friends CP1 and CP2 while cards fly across a teal, indigo and sunflower table. Built for iPhone and iPad; good for picking up everyday board-game English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@ display:grid;place-items:center;font:28px/1 Fredoka,sans-serif;box-shadow:0 3px 
 /* piles */
 .pile{position:relative;border-radius:18px;padding:8px 6px 10px;color:#fff;display:grid;justify-items:center;gap:4px;min-height:44px;transition:transform .15s,opacity .15s,filter .15s;box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .pile.u{background:var(--up)}.pile.d{background:var(--dn)}
-.pile .ph{font:16px/1.1 Fredoka,sans-serif;text-align:center}
+.pile .ph{font:clamp(13px,3.6vw,16px)/1.15 Fredoka,sans-serif;text-align:center}
 .pile .ar{font:13px/1.1 Fredoka,sans-serif;opacity:.95;text-align:center}
 .pile .top{width:100%;max-width:92px;aspect-ratio:5/7;border-radius:12px;background:#fff;color:var(--ink);display:grid;place-items:center;font:40px/1 Fredoka,sans-serif;box-shadow:inset 0 0 0 3px rgba(0,0,0,.08)}
 .pile.u .top{color:#0b6d60}.pile.d .top{color:#3236a5}
@@ -159,7 +159,7 @@ display:grid;place-items:center;font:28px/1 Fredoka,sans-serif;box-shadow:0 3px 
 <script>
 {
 const KEY='number-stairs-v1',HAND={2:7,3:6};
-const PN=['Up A','Up B','Down C','Down D'];
+const PN=['Ascending A','Ascending B','Descending C','Descending D'];
 const PC=['var(--up)','var(--cp1)','var(--cp2)'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=id=>document.getElementById(id),app=$('app');
@@ -181,7 +181,7 @@ const gap=(p,c)=>isJump(p,c)?-10:Math.abs(c-p.top);
 const need=g=>g.deck.length?2:1;
 const left=g=>g.deck.length+g.players.reduce((s,p)=>s+p.hand.length,0);
 const canMove=(g,pi)=>g.players[pi].hand.some(c=>g.piles.some(p=>legal(p,c)));
-const diffTxt=(p,c)=>isJump(p,c)?'Ten-back!':(p.d==='u'?'+':'−')+Math.abs(c-p.top);
+const diffTxt=(p,c)=>isJump(p,c)?'Backwards trick!':(p.d==='u'?'+':'−')+Math.abs(c-p.top);
 function rule(p){return p.d==='u'?`something higher than ${p.top}${p.top-10>1?` (or exactly ${p.top-10})`:''}`:`something lower than ${p.top}${p.top+10<100?` (or exactly ${p.top+10})`:''}`}
 
 function newGame(n){
@@ -212,7 +212,7 @@ function pileH(p,i,opt={}){
  const g=S.g,ask=g&&g.asks[i]!=null?g.asks[i]:null;
  return `<button class="pile ${p.d} ${opt.cls||''}" id="pile-${i}" data-pile="${i}" aria-label="${PN[i]}, top card ${p.top}">
   ${opt.tag?`<span class="tag">${opt.tag}</span>`:''}
-  <span class="ph">${PN[i]} ${p.d==='u'?'↑':'↓'}</span><span class="top">${p.top}</span>
+  <span class="ph">${PN[i].replace(' ','<br>')} ${p.d==='u'?'↑':'↓'}</span><span class="top">${p.top}</span>
   <span class="ar">${p.d==='u'?'go higher':'go lower'}</span><span class="hist">${p.h.slice(-3).join(' · ')}</span>
   ${ask!=null&&!opt.noask?`<span class="ask" style="--pc:${PC[ask]}">${ask?g.players[ask].name:'You'}: save it!</span>`:''}</button>`;
 }
@@ -222,7 +222,7 @@ const fakePiles=(tops)=>tops.map((t,i)=>({d:i<2?'u':'d',top:t,h:[]}));
 function homeV(){
  const n=S.set.n,sp=S.set.speed;
  return `<div class="wrap home"><div class="hero">
- <div><h1>Number Stairs</h1><p>We're all on <b>one team</b>.<br>Get every card from 2 to 99 onto the four piles<br>and we all win!</p>
+ <div><h1>Number Stairs</h1><p>We're all on <b>one team</b>.<br>Get every card from 2 to 99 onto the four piles<br>and we beat the game!</p>
  <div class="menu"><button class="btn" data-go="learn">How do you play?</button><button class="btn ghost" data-go="quiz">Quick quiz</button>
  <button class="btn sun" data-go="play">Let's play!</button>${S.g&&!S.g.over?'<button class="btn ghost" data-go="resume">Keep playing</button>':''}</div>
  <div class="opt"><label>Who's playing?</label>
@@ -238,15 +238,15 @@ function homeV(){
 
 /* ===== 튜토리얼 ===== */
 const LS=[
- {h:"We're a team!",x:"Nobody's playing against anybody here.<br>If <b>all 98 cards</b> make it onto the piles, we all win.<br>If someone gets stuck, we all lose.",v:()=>`<div class="row2">${['You','CP1','CP2'].map((n,i)=>`<span class="pill" style="--pc:${PC[i]};box-shadow:0 0 0 2px ${PC[i]}">${n}</span>`).join('<span class="j">+</span>')}</div><div class="big">= one team</div>`},
- {h:'The table',x:"There are <b>four piles</b> in the middle.<br>The two <b>up</b> piles start at 1 and climb.<br>The two <b>down</b> piles start at 100 and drop.",v:()=>`<div class="piles">${fakePiles([1,1,100,100]).map((p,i)=>pileH(p,i,{noask:1})).join('')}</div>`},
+ {h:"We're a team!",x:"Nobody's playing against anybody here.<br>We play as a team against <b>the game</b>.<br>Get <b>all 98 cards</b> onto the piles and we beat it!",v:()=>`<div class="row2">${['You','CP1','CP2'].map((n,i)=>`<span class="pill" style="--pc:${PC[i]};box-shadow:0 0 0 2px ${PC[i]}">${n}</span>`).join('<span class="j">+</span>')}</div><div class="big">= one team</div>`},
+ {h:'The table',x:"There are <b>four piles</b> in the middle.<br>Two <b>ascending</b> piles start at 1 and go up.<br>Two <b>descending</b> piles start at 100 and go down.",v:()=>`<div class="piles">${fakePiles([1,1,100,100]).map((p,i)=>pileH(p,i,{noask:1})).join('')}</div>`},
  {h:'Your hand',x:"Cards go from <b>2 to 99</b>. That's 98 cards.<br>2 players get 7 each, 3 players get 6.<br>Keep 'em to yourself!",v:()=>`<div class="row2">${[8,19,34,52,67,80,95].map(v=>ncH(v)).join('')}</div><div class="lbl">your hand (2 players = 7 cards)</div>`},
- {h:'Going up',x:"On an up pile, play something <b>higher</b> than the top card.<br>Tiny jumps are best.<br>Big jumps burn through numbers fast.",v:()=>`<div class="row2">${pileH({d:'u',top:20,h:[]},0,{noask:1})}<span class="j" style="font-size:24px">←</span>${ncH(23)}</div><div class="lbl">20 → 23 (+3). Nice!</div>`},
- {h:'Going down',x:"On a down pile, play something <b>lower</b>.<br>Same idea: small steps.",v:()=>`<div class="row2">${pileH({d:'d',top:70,h:[]},2,{noask:1})}<span class="j" style="font-size:24px">←</span>${ncH(68)}</div><div class="lbl">70 → 68 (−2). Nice!</div>`},
- {h:'The ten-back',x:"If your card is exactly <b>10 off</b> the wrong way, you can still play it!<br>35 on an up pile at 45, or 40 on a down pile at 30.<br>Best move in the game.",v:()=>`<div class="row2">${pileH({d:'u',top:45,h:[]},0,{noask:1,tag:'Ten-back!',cls:'jump'})}${ncH(35)}</div><div class="row2">${pileH({d:'d',top:30,h:[]},2,{noask:1,tag:'Ten-back!',cls:'jump'})}${ncH(40)}</div>`},
+ {h:'Ascending piles',x:"On an ascending pile, play something <b>higher</b> than the top card.<br>Tiny jumps are best.<br>Big jumps burn through numbers fast.",v:()=>`<div class="row2">${pileH({d:'u',top:20,h:[]},0,{noask:1})}<span class="j" style="font-size:24px">←</span>${ncH(23)}</div><div class="lbl">20 → 23 (+3). Nice!</div>`},
+ {h:'Descending piles',x:"On a descending pile, play something <b>lower</b>.<br>Same idea: small steps.",v:()=>`<div class="row2">${pileH({d:'d',top:70,h:[]},2,{noask:1})}<span class="j" style="font-size:24px">←</span>${ncH(68)}</div><div class="lbl">70 → 68 (−2). Nice!</div>`},
+ {h:'The backwards trick',x:"If your card is exactly <b>10 off</b> the wrong way, you can still play it!<br>35 on an ascending pile at 45, or 40 on a descending pile at 30.<br>That's the <b>backwards trick</b>. Use it as often as you can!",v:()=>`<div class="row2">${pileH({d:'u',top:45,h:[]},0,{noask:1,tag:'Trick!',cls:'jump'})}${ncH(35)}</div><div class="row2">${pileH({d:'d',top:30,h:[]},2,{noask:1,tag:'Trick!',cls:'jump'})}${ncH(40)}</div>`},
  {h:'Your turn',x:"Play <b>at least 2</b> cards. More is fine.<br>Then <b>draw back up</b> to a full hand.<br>Once the draw pile runs out, you only need <b>1</b>.",v:()=>`<div class="row2">${ncH(23)}${ncH(31)}<span class="big" style="font-size:28px">at least 2</span></div><div class="row2">${backH()}${backH()}<span class="lbl">then draw back up</span></div>`},
- {h:'Table talk',x:"<b>No saying numbers!</b><br>But you can say stuff like <b>“Can you hold off on Up A?”</b><br>In the game, tap <b>Save this one!</b> under a pile.",v:()=>`<div class="say">“Can you hold off on Up A? I've got a good one.”</div><div class="say no">“I've got a 24!”</div>`},
- {h:'Game over & score',x:"If you can't play your minimum, the game ends.<br>Count the cards left: draw pile + everyone's hand.<br><b>0 = we win!</b> 10 or less is really good.",v:()=>`<div class="big">0 cards left = win</div><div class="lbl">the fewer, the better</div>`}
+ {h:'Table talk',x:"<b>No saying exact numbers!</b><br>Anything else is fine, like <b>“Don't make a big jump on this pile.”</b><br>In the game, tap <b>Save this one!</b> under a pile.",v:()=>`<div class="say">“Don't play on Ascending A! I've got a good one.”</div><div class="say no">“I've got a 24!”</div>`},
+ {h:'Game over & score',x:"If you can't play your minimum, the game ends.<br>Count the cards left: draw pile + everyone's hand.<br><b>0 = we beat the game!</b> Under 10 is excellent.",v:()=>`<div class="big">0 cards left = we beat the game</div><div class="lbl">the fewer, the better</div>`}
 ];
 function learnV(){
  const i=S.step,s=LS[i],last=i===LS.length-1;
@@ -257,14 +257,14 @@ function learnV(){
 }
 /* ===== 퀴즈 ===== */
 const QZ=[
- {q:'So, are we playing against the CPs?',o:["Yeah, it's me vs. them","Nope, we're all one team"],a:1,e:'One team! We win or lose together.'},
- {q:"Up pile's at 35. Which one <b>can't</b> go there?",v:()=>pileH({d:'u',top:35,h:[]},0,{noask:1}),o:['40','25','30'],a:2,e:"40 is higher, and 25 is a ten-back. 30 doesn't work."},
- {q:"Down pile's at 60. Can I play 70?",v:()=>pileH({d:'d',top:60,h:[]},2,{noask:1}),o:["Yeah, that's a ten-back!",'Nope'],a:0,e:'Exactly 10 higher on a down pile = ten-back.'},
+ {q:'So, are we playing against the CPs?',o:["Yeah, it's me vs. them","Nope, we're all one team"],a:1,e:'One team, playing against the game itself.'},
+ {q:"An ascending pile's at 35. Which one <b>can't</b> go there?",v:()=>pileH({d:'u',top:35,h:[]},0,{noask:1}),o:['40','25','30'],a:2,e:"40 is higher, and 25 is the backwards trick. 30 doesn't work."},
+ {q:"A descending pile's at 60. Can I play 70?",v:()=>pileH({d:'d',top:60,h:[]},2,{noask:1}),o:["Yeah, the backwards trick!",'Nope'],a:0,e:'Exactly 10 higher on a descending pile = the backwards trick.'},
  {q:'The draw pile still has cards. How many do I have to play?',o:['1','At least 2','3'],a:1,e:'At least 2. More if you want.'},
  {q:"The draw pile's empty. What's the minimum now?",o:['Just 1','Still 2'],a:0,e:'Just 1 once the draw pile runs out.'},
- {q:"Which one's okay to say at the table?",o:["“I've got a 24!”",'“Can you hold off on Up A?”'],a:1,e:'No numbers. Asking is totally fine.'},
- {q:"Up pile's at 20. Which is the better play?",o:['22','60'],a:0,e:'22! Small jumps keep more numbers open.'},
- {q:'Game ends with 6 cards left. How did we do?',o:['Really good, 10 or less!','We totally lost'],a:0,e:'Fewer is better. 0 is a perfect win.'}
+ {q:"Which one's okay to say at the table?",o:["“I've got a 24!”","“Don't play on Ascending A!”"],a:1,e:'No numbers. Asking is totally fine.'},
+ {q:"An ascending pile's at 20. Which is the better play?",o:['22','60'],a:0,e:'22! Small jumps keep more numbers open.'},
+ {q:'Game ends with 6 cards left. How did we do?',o:['Excellent, under 10!','We totally lost'],a:0,e:'Under 10 is excellent. 0 means we beat the game.'}
 ];
 function quizV(){
  const q=S.q;
@@ -283,7 +283,7 @@ function gameV(){
  const g=S.g,me=g.players[0],cur=g.players[g.turn],myTurn=g.turn===0&&!busy&&!g.over&&!g.dealing;
  const L=left(g),n=need(g);
  const piles=g.piles.map((p,i)=>{let cls='',tag='';
-  if(myTurn&&pick!=null){if(legal(p,pick)){cls='ok'+(isJump(p,pick)?' jump':'');tag=diffTxt(p,pick)}else cls='no'}
+  if(myTurn&&pick!=null){if(legal(p,pick)){cls='ok'+(isJump(p,pick)?' jump':'');tag=isJump(p,pick)?'Trick!':diffTxt(p,pick)}else cls='no'}
   return pileH(p,i,{cls,tag})}).join('');
  const asks=myTurn?`<div class="asks">${g.piles.map((p,i)=>`<button class="askb" data-ask="${i}" aria-pressed="${g.asks[i]===0}">${g.asks[i]===0?'Never mind':'Save this one!'}</button>`).join('')}</div>`:'';
  const hand=me.hand.length?me.hand.map(c=>{const can=g.piles.some(p=>legal(p,c));return ncH(c,[pick===c?'sel':'',myTurn&&!can?'dim':''].join(' '),'hc-'+c)}).join(''):'<span class="j" style="color:var(--mut)">No cards left in your hand</span>';
@@ -337,7 +337,7 @@ async function doPlay(pi,c,i){
  await fly(from,$('pile-'+i),ncH(c,'big'),650);
  p.hand.splice(p.hand.indexOf(c),1);pile.h.push(old);pile.top=c;g.played++;
  if(g.asks[i]===pi)delete g.asks[i];
- say(wasJump?`<b>${pi?p.name:'You'}</b>: ${c} on ${PN[i]}. Ten-back! (${old} → ${c})`:`<b>${pi?p.name:'You'}</b>: ${c} on ${PN[i]} (${old} → ${c}, ${d})`);
+ say(wasJump?`<b>${pi?p.name:'You'}</b>: ${c} on ${PN[i]}. Backwards trick! (${old} → ${c})`:`<b>${pi?p.name:'You'}</b>: ${c} on ${PN[i]} (${old} → ${c}, ${d})`);
  render();
 }
 async function drawUp(pi){
@@ -369,7 +369,7 @@ async function startTurn(){
   const b=best(g,g.turn);
   if(!b){if(g.played<n){say(`<b>${p.name}</b>: “Oh no, I'm stuck…”`);render();await sleep(900);return finish(false)}break}
   if(g.played>=n&&!(b.v<=1||(b.v<0)))break;
-  g.news=`<b>${p.name}</b>: “${b.v<0?`Ooh, ten-back! ${b.c} on ${PN[b.i]}.`:`I'll put ${b.c} on ${PN[b.i]}. Only ${b.v} off.`}”`;render();await sleep(700);
+  g.news=`<b>${p.name}</b>: “${b.v<0?`Ooh, backwards trick! ${b.c} on ${PN[b.i]}.`:`I'll put ${b.c} on ${PN[b.i]}. Only ${b.v} off.`}”`;render();await sleep(700);
   await doPlay(g.turn,b.c,b.i);await sleep(350);
   if(!left(g))return finish(true);
  }
@@ -390,10 +390,10 @@ function finish(win){
 }
 function results(){
  const g=S.g,L=left(g);
- const rate=L===0?'We did it! Every single card is down. GG!':L<=10?'So close! 10 or less is a great score.':L<=20?'Not bad! Let\'s get it under 10 next time.':'Tough one. Run it back?';
- overlay(`<h3>${L===0?'We won!':'Game over'}</h3><p style="font-size:18px">${rate}</p>
+ const rate=L===0?'We beat the game! Every single card is down. GG!':L<10?'So close! Under 10 is an excellent result.':L<=20?'Not bad! Let\'s get it under 10 next time.':'Tough one. Run it back?';
+ overlay(`<h3>${L===0?'We beat the game!':'Game over'}</h3><p style="font-size:18px">${rate}</p>
   <div class="res"><div><b>${L}</b>cards left</div><div><b>${g.deck.length}</b>draw pile</div><div><b>${g.players.reduce((s,p)=>s+p.hand.length,0)}</b>in hands</div></div>
-  <div class="scale">${[['0','Perfect win',L===0],['1–10','Awesome',L>0&&L<=10],['11–20','Pretty good',L>10&&L<=20],['21+','Run it back',L>20]].map(([a,b,on])=>`<div class="${on?'on':''}"><b>${a}</b> ${b}</div>`).join('')}</div>
+  <div class="scale">${[['0','We beat the game',L===0],['1–9','Excellent',L>0&&L<10],['10+','Run it back',L>9]].map(([a,b,on])=>`<div class="${on?'on':''}"><b>${a}</b> ${b}</div>`).join('')}</div>
   <p style="font-size:15px;color:var(--mut)">Score = cards left (draw pile + everyone's hand). Fewer is better.</p>
   <div class="shbtn"><button class="btn ghost" data-go="home">Home</button><button class="btn sun" data-go="play">Play again</button></div>`);
 }
@@ -418,7 +418,7 @@ function hint(){
   why.push(`You've already played ${n}.`);why.push(`Your closest card is still ${b.v} off. That's a big jump.`);why.push("Stop now and you'll get fresh cards next turn.")}
  else{
   const p=g.piles[b.i];pick=b.c;head=`“I'd play <b>${b.c}</b> on <b>${PN[b.i]}</b>.”`;
-  if(b.v<0)why.push(`${PN[b.i]} is at ${p.top}. ${b.c} is exactly 10 ${p.d==='u'?'lower':'higher'}, so it's a <b>ten-back</b>! Opens the pile right back up.`);
+  if(b.v<0)why.push(`${PN[b.i]} is at ${p.top}. ${b.c} is exactly 10 ${p.d==='u'?'lower':'higher'}, so it's the <b>backwards trick</b>! Opens the pile right back up.`);
   else why.push(`${PN[b.i]} is at ${p.top}, so it's only <b>${b.v} off</b>. That's your smallest jump.`);
   why.push('Small jumps keep more numbers open for later.');
   const av=Object.keys(g.asks).filter(k=>g.asks[k]>0).map(k=>`${g.players[g.asks[k]].name} asked us to save ${PN[k]}`);
@@ -443,12 +443,12 @@ function menu(){
 }
 async function deal(){
  const g=S.g;busy=true;
- say(`Okay, setting up! Up piles start at 1, down piles start at 100.`);render();await sleep(1300);
+ say(`Okay, setting up! Ascending piles start at 1, descending piles start at 100.`);render();await sleep(1300);
  say(`Shuffling… ${HAND[g.n]} cards each.`);render();
  for(let r=0;r<HAND[g.n];r++)for(let pi=0;pi<g.n;pi++){await fly($('deck'),$(`p${pi}-hand`),backH(),300);g.players[pi].hand.push(g.deck.pop());g.players[pi].hand.sort((a,b)=>a-b);render()}
  g.dealing=false;skipping=false;
  const msgs=g.players.map((p,i)=>p.cp?announce(i):'').filter(Boolean);
- say(`All set! <b>You</b> go first.${msgs.length?'<br>'+msgs.join('<br>'):''}`);startTurn();
+ say(`All set! We decide together who starts. Let's say <b>you</b>.${msgs.length?'<br>'+msgs.join('<br>'):''}`);startTurn();
 }
 function go(w){
  closeOv();pick=null;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Wild Patch tile game</title>
-<meta name="claude:search" content="Wild Patch is a cozy tile-laying and animal-drafting board game practice page in casual English. You pick a land tile and a critter, grow a hex map, and score critter patterns plus your biggest stretches of land. A picture walkthrough and quiz cover the rules and scoring, then you play with computer friends CP1 and CP2 while tiles fly to each map and a watching friend gives tips. Woodsy greens, pond blue and flower pink on a plain background, built for iPhone and iPad.">
+<meta name="claude:search" content="Wild Patch is a cozy tile-laying and animal-drafting board game practice page in casual English. You pick a habitat tile and a wildlife token, grow your environment, and score wildlife patterns plus your biggest habitat corridors. A picture walkthrough and quiz cover the rules and scoring, then you play with computer friends CP1 and CP2 while tiles fly to each map and a watching friend gives tips. Woodsy greens, pond blue and flower pink on a plain background, built for iPhone and iPad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
@@ -93,7 +93,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:5px 4px;b
 {
 /* ===== data ===== */
 const KEY='wild-patch-v1',R=30,W=Math.sqrt(3)*R;
-const T=['w','m','p','r','f'],TN={w:'woods',m:'meadow',p:'pond',r:'rocks',f:'flowers'};
+const T=['w','m','p','r','f'],TN={w:'forest',m:'prairie',p:'wetland',r:'mountain',f:'flowers'};
 const TC={w:'#2f6b4a',m:'#a8bf55',p:'#4a97c2',r:'#98938a',f:'#dd86a8'},TD={w:'#5d9a74',m:'#7d9434',p:'#a8d8ee',r:'#c9c5bc',f:'#ffd9e6'};
 const C=['frog','duck','hog','owl','bee'],CN={frog:'frog',duck:'duck',hog:'hedgehog',owl:'owl',bee:'bee'};
 const CS={
@@ -101,7 +101,7 @@ const CS={
  duck:['Ducks line up','Straight rows score 1 / 4 / 8 / 12. Four is the max.'],
  hog:['Hedgehogs pair off','Exactly two touching = 4. Alone or three together = 0.'],
  owl:['Owls want space','Owls that touch no other owl score 2 / 5 / 8 / 11, then +3 each.'],
- bee:['Bees like variety','1 point for each different kind of critter touching the bee.']};
+ bee:['Bees like variety','1 point for each different kind of wildlife touching the bee.']};
 const D=[[1,-1],[1,0],[0,1],[-1,1],[-1,0],[0,-1]];
 const PN=['You','CP1','CP2'],PC=['var(--pt)','var(--p1)','var(--p2)'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -122,7 +122,7 @@ owl:['#ded5f3','#6a4fa8','<path d="M-12-13L-5-9H5L12-13Q15 13 0 14Q-15 13-12-13Z
 bee:['#fff0b8','#c98a00','<ellipse cx="-7" cy="-7" rx="6" ry="7" fill="#fff" stroke="#d6c88c"/><ellipse cx="7" cy="-7" rx="6" ry="7" fill="#fff" stroke="#d6c88c"/><ellipse cy="4" rx="11" ry="9.500" fill="#f7c02e"/><path d="M-10 8Q0 12 10 8M-9 10.500Q0 15 9 10.500" fill="none" stroke="#33260a" stroke-width="2.600"/><circle cx="-4" cy="2" r="1.900" fill="#33260a"/><circle cx="4" cy="2" r="1.900" fill="#33260a"/>']};
 const crG=(c,x=0,y=0,r=20)=>`<g transform="translate(${x} ${y}) scale(${r/20})"><circle r="19" fill="${ANIMAL[c][0]}" stroke="${ANIMAL[c][1]}" stroke-width="2.500"/>${ANIMAL[c][2]}</g>`;
 const crS=(c,s=40)=>`<svg viewBox="-21 -21 42 42" width="${s}" height="${s}" role="img" aria-label="${CN[c]}">${crG(c)}</svg>`;
-const leaf=(s=20)=>`<svg viewBox="-12 -12 24 24" width="${s}" height="${s}" role="img" aria-label="clover"><path d="M0 2Q3 9 6 11" stroke="#2f7d46" stroke-width="2" fill="none"/><circle cx="-4.500" cy="1" r="5" fill="#46a35f"/><circle cx="4.500" cy="1" r="5" fill="#46a35f"/><circle cy="-5.500" r="5" fill="#58b872"/></svg>`;
+const leaf=(s=20)=>`<svg viewBox="-12 -12 24 24" width="${s}" height="${s}" role="img" aria-label="nature token"><path d="M0 2Q3 9 6 11" stroke="#2f7d46" stroke-width="2" fill="none"/><circle cx="-4.500" cy="1" r="5" fill="#46a35f"/><circle cx="4.500" cy="1" r="5" fill="#46a35f"/><circle cy="-5.500" r="5" fill="#58b872"/></svg>`;
 function decor(t,x,y){const c=TD[t],p={w:'M-4 4L0-5L4 4Z',m:'M-3 4Q-4 0-5-2M0 4V-4M3 4Q4 0 5-2',p:'M-6 0Q-3-3 0 0T6 0',r:'M-5 4L-3-2L2-4L5 1L4 4Z',f:''}[t];
  if(t==='f')return `<g transform="translate(${x} ${y})" fill="${c}"><circle cx="-2.500" r="2.200"/><circle cx="2.500" r="2.200"/><circle cy="-2.500" r="2.200"/><circle cy="2.500" r="2.200"/><circle r="1.400" fill="#f0b429"/></g>`;
  const line=t==='m'||t==='p';return `<path transform="translate(${x} ${y})" d="${p}" fill="${line?'none':c}" stroke="${line?c:'none'}" stroke-width="1.700" stroke-linecap="round"/>`}
@@ -221,11 +221,11 @@ const an=c=>(/^[aeiou]/.test(CN[c])?'an ':'a ')+CN[c];
 const tname=t=>t.a===t.b?TN[t.a]:TN[t.a]+'/'+TN[t.b];
 const speedSeg=()=>`<div class="seg">${[['slow','Chill'],['normal','Normal'],['fast','Fast']].map(([k,n])=>`<button data-speed="${k}" aria-pressed="${S.set.speed===k}">${n}</button>`).join('')}</div>`;
 const togs=()=>`<label class="tog">Table talk<input type="checkbox" data-tog="talk" ${S.set.talk?'checked':''}></label><label class="tog">Pause after each CP turn<input type="checkbox" data-tog="pause" ${S.set.pause?'checked':''}></label>`;
-const rulesH=()=>C.map(c=>`<div class="rl">${crS(c,38)}<div><b class="j">${CS[c][0]}</b><br>${CS[c][1]}</div></div>`).join('')+`<div class="rl"><svg viewBox="-31 -31 62 62">${tileG({a:'w',b:'p',rot:0,ok:[]  ,c:'frog'})}</svg><div><b class="j">Land</b><br>Your biggest connected stretch of each land = 1 per tile. Biggest at the table gets +2 (tied: +1 each).</div></div><div class="rl">${leaf(34)}<div><b class="j">Clovers</b><br>1 point each if you still have them at the end.</div></div>`;
+const rulesH=()=>C.map(c=>`<div class="rl">${crS(c,38)}<div><b class="j">${CS[c][0]}</b><br>${CS[c][1]}</div></div>`).join('')+`<div class="rl"><svg viewBox="-31 -31 62 62">${tileG({a:'w',b:'p',rot:0,ok:[]  ,c:'frog'})}</svg><div><b class="j">Habitat corridors</b><br>Your biggest connected corridor of each habitat = 1 per tile. The majority bonus is +2 for the biggest at the table (tied: +1 each).</div></div><div class="rl">${leaf(34)}<div><b class="j">Nature tokens</b><br>1 point each if you still have them at the end.</div></div>`;
 
 /* ===== home, walkthrough, quiz ===== */
 const HERO=mini([[0,0,'w','w',0,['owl'],'owl'],[1,0,'w','p',4,['duck'],'duck'],[2,0,'p','m',4,['duck'],'duck'],[-1,0,'r','w',4,['hog','owl']],[0,1,'p','p',0,['frog'],'frog'],[1,1,'p','f',4,['bee'],'bee'],[-1,1,'m','p',4,['hog'],'hog'],[-2,1,'r','m',4,['hog'],'hog'],[0,-1,'r','w',5,['bee','frog','owl']],[1,-1,'w','f',5,['frog','bee']],[-1,2,'m','f',2,['bee','duck']],[0,2,'f','f',0,['bee']],[2,-1,'f','m',5,['owl'],'owl']]);
-const homeV=()=>`<div class="wrap hero"><div class="art">${mapS(HERO,{tight:1})}</div><div><h1>Wild Patch</h1><p>Grab a tile, grab a critter, grow your patch.<br>Give the critters what they want and stack up points!</p>
+const homeV=()=>`<div class="wrap hero"><div class="art">${mapS(HERO,{tight:1})}</div><div><h1>Wild Patch</h1><p>Grab a habitat tile, grab a wildlife token, grow your environment.<br>Give the animals what they want and stack up points!</p>
  <div class="menu"><button class="btn sun" data-go="play">Let's play!</button>${S.g&&!S.g.over?'<button class="btn ghost" data-go="resume">Keep playing</button>':''}<button class="btn" data-go="learn">How do you play?</button><button class="btn ghost" data-go="quiz">Quick quiz</button></div>
  <div class="opt"><span>Who's in?</span><div class="seg"><button data-n="2" aria-pressed="${S.set.n===2}">Me + CP1</button><button data-n="3" aria-pressed="${S.set.n===3}">Me + CP1 + CP2</button></div>
  <span>How long?</span><div class="seg"><button data-len="10" aria-pressed="${S.set.len===10}">Quick, 10 turns</button><button data-len="20" aria-pressed="${S.set.len===20}">Full, 20 turns</button></div>
@@ -234,55 +234,57 @@ const vm=(l,cap)=>`${mapS(mini(l),{tight:1})}<div class="j">${cap}</div>`;
 const demoT={a:'w',b:'p',rot:0,ok:['frog','owl'],c:null};
 const PAT={frog:[[0,0,'p','p',0,[],'frog'],[1,0,'p','m',4,[],'frog'],[0,1,'m','p',4,[],'frog']],duck:[[0,0,'p','p',0,[],'duck'],[1,0,'p','m',4,[],'duck'],[2,0,'m','m',0,[],'duck']]};
 const LS=[
- ['So, what is this?',"Everybody's building their own little patch of land.<br>Each turn you take <b>one tile</b> and <b>one critter</b>.<br>Most points at the end wins. Easy!",()=>`<div class="row"><div style="width:110px">${tileS(demoT)}</div><span class="big j">+</span>${crS('frog',72)}</div>`],
- ['Pick a pair','There are four pairs on the table.<br>The tile and the critter under it <b>come together</b>.<br>So sometimes you gotta take the okay tile to get the good critter.',()=>`<div class="row">${[['w','p','frog'],['m','f','bee'],['r','w','owl']].map(([a,b,c])=>`<div style="width:78px;display:grid;justify-items:center;gap:6px">${tileS({a,b,rot:0,ok:[c,'duck'],c:null})}${crS(c,46)}</div>`).join('')}</div>`],
- ['Put the tile down','It just has to <b>touch</b> your patch. Spin it however you want.<br>Try to connect the <b>same land</b>: your biggest stretch of each one scores.',()=>vm([[0,0,'w','w',0,['owl']],[1,0,'w','p',4,['duck','frog']],[0,1,'w','m',5,['hog','bee']]],'3 woods connected = 3 points')],
- ['Drop the critter','The little faces show <b>who can live there</b>.<br>One critter per tile, and it stays put.<br>No room? Let it go, no big deal.',()=>vm([[0,0,'m','p',0,['frog','hog','bee']],[1,0,'p','p',0,['duck'],'duck']],'frog, hedgehog or bee fits on the left')],
+ ['So, what is this?',"Everybody's building their own <b>environment</b>.<br>Each turn you take <b>one habitat tile</b> and <b>one wildlife token</b>.<br>Most points at the end wins. Easy!",()=>`<div class="row"><div style="width:110px">${tileS(demoT)}</div><span class="big j">+</span>${crS('frog',72)}</div>`],
+ ['Pick a pair','There are four pairs on the table.<br>The habitat tile and the wildlife token under it <b>come together</b>.<br>So sometimes you gotta take the okay tile to get the animal you want.',()=>`<div class="row">${[['w','p','frog'],['m','f','bee'],['r','w','owl']].map(([a,b,c])=>`<div style="width:78px;display:grid;justify-items:center;gap:6px">${tileS({a,b,rot:0,ok:[c,'duck'],c:null})}${crS(c,46)}</div>`).join('')}</div>`],
+ ['Put the tile down','It just has to <b>touch</b> your environment. Rotate it however you want.<br>Connect the <b>same habitat</b> to make a <b>habitat corridor</b>. Your biggest one of each scores.',()=>vm([[0,0,'w','w',0,['owl']],[1,0,'w','p',4,['duck','frog']],[0,1,'w','m',5,['hog','bee']]],'a forest corridor of 3 = 3 points')],
+ ['Place the wildlife','The little faces show <b>who can live there</b>.<br>One wildlife token per tile, and it stays put.<br>No room? Toss it back in the bag, no big deal.',()=>vm([[0,0,'m','p',0,['frog','hog','bee']],[1,0,'p','p',0,['duck'],'duck']],'frog, hedgehog or bee fits on the left')],
  ['Frogs and ducks','<b>Frogs</b> want one big pile.<br><b>Ducks</b> want a straight row, up to four.',()=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%"><div>${vm(PAT.frog,'3 in a pile = 6')}</div><div>${vm(PAT.duck,'3 in a row = 8')}</div></div>`],
  ['Hedgehogs and owls','<b>Hedgehogs</b> want exactly one buddy. A third one ruins it!<br><b>Owls</b> want no other owl next door.',()=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%"><div>${vm([[0,0,'m','m',0,[],'hog'],[1,0,'m','w',4,[],'hog']],'a pair = 4')}</div><div>${vm([[0,0,'w','w',0,[],'owl'],[1,0,'r','w',0,['bee']],[2,0,'r','r',0,[],'owl']],'2 loners = 5')}</div></div>`],
- ['Bees','A <b>bee</b> gets 1 point for each <b>different kind</b> of critter around it.<br>So drop it in the middle of the party.',()=>vm([[0,0,'f','f',0,[],'bee'],[1,0,'f','p',4,[],'duck'],[-1,0,'w','f',4,[],'owl'],[0,1,'m','f',5,[],'frog'],[0,-1,'m','f',2,[],'frog']],'duck, owl, frog = 3')],
- ['Clovers','Put a critter on a <b>one-land tile</b> and you get a clover.<br>Spend it to <b>mix and match</b>: any tile, any critter.<br>Or sit on it for 1 point.',()=>`<div class="row"><div style="width:100px">${tileS({a:'f',b:'f',rot:0,ok:['bee'],c:'bee'})}</div><span class="j">→</span>${leaf(70)}</div>`],
- ['Counting up','Critters + biggest stretch of each land + clovers.<br>Whoever has the <b>biggest stretch at the table</b> gets +2 for that land.<br>Highest total wins!',()=>`<div class="j" style="font-size:22px;line-height:1.7">critters 24<br>land 15 (+4 bonus)<br>clovers 2<br><b style="font-size:34px;color:var(--pt)">= 45</b></div>`]];
+ ['Bees','A <b>bee</b> gets 1 point for each <b>different kind</b> of wildlife around it.<br>So drop it in the middle of the party.',()=>vm([[0,0,'f','f',0,[],'bee'],[1,0,'f','p',4,[],'duck'],[-1,0,'w','f',4,[],'owl'],[0,1,'m','f',5,[],'frog'],[0,-1,'m','f',2,[],'frog']],'duck, owl, frog = 3')],
+ ['Nature tokens','A tile with just one habitat is a <b>keystone tile</b>. Put wildlife on it and you get a <b>nature token</b>.<br>Spend it to take <b>any tile and any wildlife</b>.<br>Or sit on it for 1 point.',()=>`<div class="row"><div style="width:100px">${tileS({a:'f',b:'f',rot:0,ok:['bee'],c:'bee'})}</div><span class="j">→</span>${leaf(70)}</div>`],
+ ['Too many of the same?','That\'s <b>overpopulation</b>.<br><b>Three</b> the same: you can <b>wipe</b> them once on your turn, if you want.<br><b>Four</b> the same: they get wiped automatically.',()=>`<div class="row">${['bee','bee','bee','frog'].map(c=>crS(c,58)).join('')}</div><div class="j">wipe the bees, draw three new ones</div>`],
+ ['Counting up','Wildlife + your biggest habitat corridors + nature tokens.<br>Whoever has the <b>biggest corridor at the table</b> gets the <b>majority bonus</b>, +2 for that habitat.<br>Highest total wins!',()=>`<div class="j" style="font-size:22px;line-height:1.7">wildlife 24<br>corridors 15 (+4 majority)<br>nature tokens 2<br><b style="font-size:34px;color:var(--pt)">= 45</b></div>`]];
 const learnV=()=>{const i=S.step,[h,x,v]=LS[i];return `<div class="wrap"><div class="lhead"><button class="btn ghost" data-go="${S.g&&!S.g.over?'resume':'home'}">${S.g&&!S.g.over?'Back to the game':'Home'}</button><span class="j">${i+1} / ${LS.length}</span></div><div class="lcard"><div class="vis">${v()}</div><div><h3>${h}</h3><p class="tx">${x}</p></div></div><div class="dots">${LS.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="navb"><button class="btn ghost" data-step="-1" ${i?'':'disabled'}>Back</button>${i<LS.length-1?'<button class="btn" data-step="1">Next</button>':'<button class="btn sun" data-go="quiz">Quiz me!</button>'}</div></div>`};
 const QZ=[
- ['What do you take on your turn?',['Just a tile','One tile and one critter','Two critters'],1,'Yep, they come as a pair.'],
+ ['What do you take on your turn?',['Just a habitat tile','One habitat tile and one wildlife token','Two wildlife tokens'],1,'Yep, they come as a pair.'],
  ['Three hedgehogs all touching. How many points?',['0','4','6'],0,'They only like pairs. Three is a crowd!',()=>vm([[0,0,'m','m',0,[],'hog'],[1,0,'m','m',0,[],'hog'],[0,1,'m','m',0,[],'hog']],'')],
  ['How much is this frog pile worth?',['3','6','8'],1,'Three frogs touching = 6.',()=>vm(PAT.frog,'')],
  ["What's this bee worth?",['2','3','4'],0,'Duck and frog. Two kinds, so 2. The second frog adds nothing.',()=>vm([[0,0,'f','f',0,[],'bee'],[1,0,'f','p',4,[],'duck'],[0,1,'m','f',5,[],'frog'],[-1,0,'w','f',4,[],'frog']],'')],
  ['Two owls right next to each other?',["Aww, nice",'Neither one scores'],1,'Owls need their space.'],
- ['What can you do with a clover?',['Mix any tile with any critter','Take an extra turn','Move a critter'],0,'Or keep it for 1 point at the end.'],
- ['Your critter fits nowhere. Now what?',['You lose your turn','Let it go, no penalty'],1,'It goes back in the bag and you still keep the tile.']];
+ ['What can you do with a nature token?',['Take any tile with any wildlife','Take an extra turn','Move a wildlife token'],0,'Or keep it for 1 point at the end.'],
+ ['Four wildlife tokens on the table are all the same. What happens?',['They get wiped automatically','Nothing, just deal with it'],0,"That's overpopulation. Three the same? Then it's up to you."],
+ ['Your wildlife fits nowhere. Now what?',['You lose your turn','Back in the bag, no penalty'],1,'No room, no problem. You still keep the tile.']];
 function quizV(){const q=S.q,top=`<div class="lhead"><button class="btn ghost" data-go="home">Home</button><span class="j">${Math.min(q.i+1,QZ.length)} / ${QZ.length}</span></div>`;
- if(q.i>=QZ.length)return `<div class="wrap">${top}<div class="lcard"><div class="vis"><div class="row">${C.map(c=>crS(c,54)).join('')}</div></div><div><h3>${q.s} out of ${QZ.length}!</h3><p class="tx">${q.s>5?"You're good. Let's go!":q.s>3?"Not bad! You'll get the rest as we play.":'Wanna look at the rules one more time?'}</p><div class="menu"><button class="btn sun" data-go="play">Let's play!</button><button class="btn ghost" data-go="learn">Rules again</button><button class="btn ghost" data-again>Try again</button></div></div></div></div>`;
+ if(q.i>=QZ.length)return `<div class="wrap">${top}<div class="lcard"><div class="vis"><div class="row">${C.map(c=>crS(c,54)).join('')}</div></div><div><h3>${q.s} out of ${QZ.length}!</h3><p class="tx">${q.s>6?"You're good. Let's go!":q.s>3?"Not bad! You'll get the rest as we play.":'Wanna look at the rules one more time?'}</p><div class="menu"><button class="btn sun" data-go="play">Let's play!</button><button class="btn ghost" data-go="learn">Rules again</button><button class="btn ghost" data-again>Try again</button></div></div></div></div>`;
  const[t,o,a,e,v]=QZ[q.i],d=q.p!=null;
  return `<div class="wrap">${top}<div class="lcard">${`<div class="vis">${v?v():`<div class="row">${C.map(c=>crS(c,54)).join('')}</div>`}</div>`}<div><h3 style="color:var(--ink);font-size:26px">${t}</h3>${o.map((x,j)=>`<button class="qopt ${d&&j===a?'right':d&&j===q.p?'wrong':''}" data-ans="${j}" ${d?'disabled':''}>${x}</button>`).join('')}${d?`<p class="fb"><b>${q.p===a?'Yep!':'Not quite.'}</b> ${e}</p><button class="btn" data-qnext>Next</button>`:''}</div></div></div>`}
 
 /* ===== game view ===== */
 const mine=()=>{const g=S.g;return g&&!busy&&!g.over&&g.turn===0&&g.ph!=='deal'};
 function talk(g){if(!S.set.talk||!mine()||g.why)return'';const p=g.round%PN.slice(1,g.n).length+1;
- const l=g.ph==='pick'?(same(g)&&!g.swapped?'Three of the same? You can swap those out.':['So, which one are you taking?',"Your turn! What are you going for?","Ooh, I kinda want one of those."][g.round%3]):g.ph==='tile'?(g.pv?'Looks good. You can spin it, you know.':"Where's that one going?"):'And who gets the critter?';
+ const l=g.ph==='pick'?(same(g)&&!g.swapped?'Overpopulation! You can wipe those three.':['So, which one are you taking?',"Your turn! What are you going for?","Ooh, I kinda want one of those."][g.round%3]):g.ph==='tile'?(g.pv?'Looks good. You can rotate it, you know.':"Where's that one going?"):"And where's the wildlife going?";
  return `<div class="mut">${who(p)}: “${l}”</div>`}
 function gameV(){
  const g=S.g,me=mine(),v=g.view,p=g.ps[v],o={};let info='',btn='',best=g.hintK;
  if(me&&v===0){
-  if(g.ph==='tile'){o.go=1;const t=g.mt[g.ti];if(g.pv){const x={...t,rot:g.pv.rot},b=p.b,was=sum(lands(b));b[g.pv.k]=x;const gain=sum(lands(b))-was;delete b[g.pv.k];o.pv={k:g.pv.k,t:x};info=`+${gain} land here<small>Tap it again to spin it</small>`}
-   else info='Tap a glowing spot<small>It has to touch your patch</small>';
-   btn=`<button class="btn ghost" data-back>Put it back</button>${g.pv?`${t.a!==t.b?'<button class="btn ghost" data-spin>Spin</button>':''}<button class="btn" data-put>Right here</button>`:'<button class="btn ghost" data-hint>Any tips?</button>'}`}
+  if(g.ph==='tile'){o.go=1;const t=g.mt[g.ti];if(g.pv){const x={...t,rot:g.pv.rot},b=p.b,was=sum(lands(b));b[g.pv.k]=x;const gain=sum(lands(b))-was;delete b[g.pv.k];o.pv={k:g.pv.k,t:x};info=`+${gain} habitat here<small>Tap it again to rotate it</small>`}
+   else info='Tap a glowing spot<small>It has to touch your environment</small>';
+   btn=`<button class="btn ghost" data-back>Put it back</button>${g.pv?`${t.a!==t.b?'<button class="btn ghost" data-spin>Rotate</button>':''}<button class="btn" data-put>Right here</button>`:'<button class="btn ghost" data-hint>Any tips?</button>'}`}
   else if(g.ph==='crit'){const c=g.mcr[g.ci],base=sum(crit(p.b));o.gains={};o.best=best;for(const k of drops(p.b,c)){p.b[k].c=c;o.gains[k]=sum(crit(p.b))-base;p.b[k].c=null}
-   const n=Object.keys(o.gains).length;if(!n)o.gains=null;info=`${crS(c,30)} ${n?`Where does the ${CN[c]} go?`:`No room for ${an(c)}`}<small>${CS[c][0]}</small>`;btn=`<button class="btn ghost" data-back>Undo</button>${n?'<button class="btn ghost" data-hint>Any tips?</button>':''}<button class="btn ghost" data-skipc>Let it go</button>`}
+   const n=Object.keys(o.gains).length;if(!n)o.gains=null;info=`${crS(c,30)} ${n?`Where does the ${CN[c]} go?`:`No room for ${an(c)}`}<small>${CS[c][0]}</small>`;btn=`<button class="btn ghost" data-back>Undo</button>${n?'<button class="btn ghost" data-hint>Any tips?</button>':''}<button class="btn ghost" data-skipc>Back in the bag</button>`}
  }
- if(me&&g.ph==='pick'){const cl=g.ps[0].cl,s=same(g);info=g.mix?`${g.ti==null?'Pick any tile':'Now pick any critter'}<small>Costs 1 clover</small>`:`Pick a pair<small>${leaf(16)} ${cl} clover${cl===1?'':'s'}</small>`;
-  btn=`${s&&!g.swapped?`<button class="btn ghost" data-swap>Swap the ${CN[s[0]]}s</button>`:''}${g.mix?'<button class="btn ghost" data-mix>Never mind</button>':cl?'<button class="btn ghost" data-mix>Mix &amp; match</button>':''}${g.mix?'':'<button class="btn ghost" data-hint>Any tips?</button>'}`}
+ if(me&&g.ph==='pick'){const cl=g.ps[0].cl,s=same(g);info=g.mix?`${g.ti==null?'Pick any tile':'Now pick any wildlife'}<small>Costs 1 nature token</small>`:`Pick a pair<small>${leaf(16)} ${cl} nature token${cl===1?'':'s'}</small>`;
+  btn=`${s&&!g.swapped?`<button class="btn ghost" data-swap>Wipe the ${CN[s[0]]}s</button>`:''}${g.mix?'<button class="btn ghost" data-mix>Never mind</button>':cl?'<button class="btn ghost" data-mix>Use a nature token</button>':''}${g.mix?'':'<button class="btn ghost" data-hint>Any tips?</button>'}`}
  if(g.over){info='Game over!';btn='<button class="btn sun" data-res>Who won?</button>'}
  else if(wake){info=`See what ${PN[g.turn]} did?`;btn='<button class="btn" data-ok>Got it</button>'}
  else if(g.ph==='deal'){info='Setting up…';btn='<button class="btn ghost" data-fast>Skip</button>'}
  else if(!me)info=g.turn?`${PN[g.turn]} is thinking…`:'Nice…';
- else if(v!==0){info=`Peeking at ${PN[v]}'s patch`;btn='<button class="btn" data-view="0">Back to mine</button>'}
+ else if(v!==0){info=`Peeking at ${PN[v]}'s environment`;btn='<button class="btn" data-view="0">Back to mine</button>'}
  const mk=g.mt.map((t,i)=>{const on=!g.mix&&g.ti===i&&(g.ci===i||g.ci==null)||g.hintM===i,off=me&&g.ph!=='pick'&&g.ti!==i&&g.ci!==i;
   return `<div class="mc ${on?'on':''} ${off?'off':''} ${fresh.includes(i)?'new':''}"><button class="tl ${g.ti===i&&!on?'on':''}" id="mt${i}" data-mt="${i}">${t?tileS({...t,c:null}):''}</button><button class="cr ${g.ci===i&&!on?'on':''}" id="mc${i}" data-mc="${i}">${g.mcr[i]?crS(g.mcr[i],42):''}</button></div>`}).join('');
  return `<div class="game"><div class="gbar"><button data-menu>Menu</button><div class="t j">Turn ${Math.min(g.round,g.len)} of ${g.len} · ${g.over?'done':g.turn?PN[g.turn]+"'s turn":'your turn'}</div><button data-go="learn">Rules</button></div>
  <div class="gm"><div class="lc"><div class="tabs">${g.ps.map((x,i)=>`<button class="tab" style="--c:${PC[i]}" data-view="${i}" aria-pressed="${v===i}">${PN[i]} <b>${score(x)}</b><i>${x.cl?leaf(16):''}</i></button>`).join('')}</div>
- <div class="mapbox" style="--c:${PC[v]}"><span class="who j">${v?PN[v]+"'s patch":'Your patch'}</span>${mapS(p.b,o)}</div></div>
+ <div class="mapbox" style="--c:${PC[v]}"><span class="who j">${v?PN[v]+"'s environment":'Your environment'}</span>${mapS(p.b,o)}</div></div>
  <div class="rc"><div class="news" aria-live="polite">${g.news}${g.why||''}${talk(g)}</div><div class="mk" id="mk">${mk}</div>
  <div class="act"><div class="in">${info}</div>${btn}</div>
  <details class="rules" ${innerWidth>859?'open':''}><summary>What scores?</summary>${rulesH()}</details>
@@ -292,17 +294,17 @@ function render(){const y=document.querySelector('.gm')?.scrollTop;app.innerHTML
 /* ===== turn flow ===== */
 const live=g=>S.g===g&&S.screen==='game';
 function clearTurn(g){Object.assign(g,{ti:null,ci:null,pv:null,placed:null,mix:false,swapped:false,hintK:null,hintM:null,why:''})}
-async function deal(){const g=S.g;busy=true;say("Okay, everybody gets a little starter patch.");render();await sleep(1100);if(!live(g))return;say('And four pairs in the middle.');render();
+async function deal(){const g=S.g;busy=true;say("Okay, everybody gets their starter habitat tiles.");render();await sleep(1100);if(!live(g))return;say('And four pairs in the middle.');render();
  for(let i=0;i<4;i++){g.mt[i]=g.tiles.pop();g.mcr[i]=drawC(g);fresh=[i];render();await sleep(420);if(!live(g))return}
  fixFour(g);g.ph='pick';fast=false;busy=false;say(`All set! ${who(0)} go first.`);render()}
 async function lay(g,pi,k,rot){const t={...g.mt[g.ti],rot};await fly($('mt'+g.ti),$(hid(k)),tileS(t),72);g.ps[pi].b[k]=t;g.placed=k}
 async function finishTurn(ck){ // ck: tile that gets the critter, or null
  const g=S.g,pi=g.turn,p=g.ps[pi],c=g.mcr[g.ci];busy=true;g.why='';g.hintK=null;let msg;
- if(ck){const was=sum(crit(p.b));await fly($('mc'+g.ci),$(hid(ck)),crS(c,42),42);if(!live(g))return;p.b[ck].c=c;const d=sum(crit(p.b))-was;msg=`${who(pi)} ${pi?'puts':'put'} ${an(c)} down${d>0?`. That's +${d}!`:d<0?`. Oof, ${d}.`:'.'}`;if(p.b[ck].solo){p.cl++;msg+=` And a clover ${leaf(18)}`}}
- else{g.bag.push(c);msg=`${who(pi)} ${pi?'lets':'let'} the ${CN[c]} go.`}
+ if(ck){const was=sum(crit(p.b));await fly($('mc'+g.ci),$(hid(ck)),crS(c,42),42);if(!live(g))return;p.b[ck].c=c;const d=sum(crit(p.b))-was;msg=`${who(pi)} ${pi?'puts':'put'} ${an(c)} down${d>0?`. That's +${d}!`:d<0?`. Oof, ${d}.`:'.'}`;if(p.b[ck].solo){p.cl++;msg+=` And a nature token ${leaf(18)}`}}
+ else{g.bag.push(c);msg=`${who(pi)} ${pi?'puts':'put'} the ${CN[c]} back in the bag.`}
  if(g.ti!==g.ci)p.cl--;
  const a=g.ti,b=g.ci;g.mt[a]=g.tiles.pop()||null;g.mcr[b]=drawC(g);fresh=[...new Set([a,b])];g.ti=g.ci=null;
- if(fixFour(g))msg+=' Four of a kind on the table, so we swapped them all.';
+ if(fixFour(g))msg+=' Four the same? Overpopulation! We wiped them all.';
  say(msg);g.ph='wait';render();await sleep(1000);if(!live(g))return;
  if(pi&&S.set.pause){await new Promise(r=>{wake=r;render()});wake=null;if(!live(g))return}
  clearTurn(g);g.turn=(pi+1)%g.n;if(!g.turn)g.round++;
@@ -311,13 +313,13 @@ async function finishTurn(ck){ // ck: tile that gets the critter, or null
  if(!g.turn){busy=false;g.view=0;g.news=msg+(g.round===g.len?' <b>Last turn!</b>':'');render()}else{busy=false;save();cpTurn()}}
 async function cpTurn(){const g=S.g,pi=g.turn;busy=true;g.view=pi;g.news=`${who(pi)}: “${['Hmm, let me see…','Okay, my turn.','Ooh, what do we have here…'][(g.round+pi)%3]}”`;render();await sleep(900);if(!live(g))return;
  const s=same(g),pl0=plan(g,pi,{cp:1});
- if(s&&pl0.pts<2){g.mcr=g.mcr.map(c=>{if(c!==s[0])return c;g.bag.push(c);return null}).map(c=>c||drawC(g));fixFour(g);fresh=[0,1,2,3];say(`${who(pi)}: “Too many ${CN[s[0]]}s. I'm swapping those.”`);render();await sleep(1000);if(!live(g))return}
+ if(s&&pl0.pts<2){g.mcr=g.mcr.map(c=>{if(c!==s[0])return c;g.bag.push(c);return null}).map(c=>c||drawC(g));fixFour(g);fresh=[0,1,2,3];say(`${who(pi)}: “Too many ${CN[s[0]]}s. I'm wiping those.”`);render();await sleep(1000);if(!live(g))return}
  const pl=plan(g,pi,{cp:1});g.ti=pl.ti;g.ci=pl.ci;const t=g.mt[pl.ti],c=g.mcr[pl.ci];
- say(`${who(pi)}: “${pl.ti!==pl.ci?`I'm using a clover. ${tname(t)} tile with the ${CN[c]}.`:pl.pts>=3?`Yes! I've been waiting for ${an(c)}.`:pl.gain>=2?`I need that ${tname(t)} tile.`:`I'll take the ${tname(t)} one with the ${CN[c]}.`}”`);render();await sleep(1100);if(!live(g))return;
+ say(`${who(pi)}: “${pl.ti!==pl.ci?`I'm spending a nature token. ${tname(t)} tile with the ${CN[c]}.`:pl.pts>=3?`Yes! I've been waiting for ${an(c)}.`:pl.gain>=2?`I need that ${tname(t)} tile.`:`I'll take the ${tname(t)} one with the ${CN[c]}.`}”`);render();await sleep(1100);if(!live(g))return;
  await lay(g,pi,pl.k,pl.rot);if(!live(g))return;render();await sleep(450);if(!live(g))return;await finishTurn(pl.ck)}
 function results(){const g=S.g,bo=bonus(g.ps),cs=g.ps.map(p=>crit(p.b)),ls=g.ps.map(p=>lands(p.b)),tot=g.ps.map((p,i)=>score(p)+bo[i]),m=Math.max(...tot),win=tot.map((t,i)=>t===m?i:-1).filter(i=>i>=0);
  const row=(h,f,c='')=>`<tr class="${c}"><td>${h}</td>${g.ps.map((_,i)=>`<td>${f(i)}</td>`).join('')}</tr>`;
- sheet(`<h3>${win.length>1?"It's a tie!":win[0]===0?'You win!':PN[win[0]]+' wins!'}</h3><p>${win.includes(0)?'GG! That patch looks great.':'Good game! Run it back?'}</p><table><thead><tr><th></th>${g.ps.map((_,i)=>`<th style="color:${PC[i]}">${PN[i]}</th>`).join('')}</tr></thead><tbody>${C.map(c=>row(CN[c]+'s',i=>cs[i][c])).join('')}${T.map(t=>row(TN[t],i=>ls[i][t])).join('')}${row('biggest land bonus',i=>bo[i])}${row('clovers',i=>g.ps[i].cl)}${row('Total',i=>tot[i],'tot')}</tbody></table><div class="row"><button class="btn ghost" data-close>Look at the patches</button><button class="btn sun" data-go="play">Play again</button></div>`)}
+ sheet(`<h3>${win.length>1?"It's a tie!":win[0]===0?'You win!':PN[win[0]]+' wins!'}</h3><p>${win.includes(0)?'GG! That environment looks great.':'Good game! Run it back?'}</p><table><thead><tr><th></th>${g.ps.map((_,i)=>`<th style="color:${PC[i]}">${PN[i]}</th>`).join('')}</tr></thead><tbody>${C.map(c=>row(CN[c]+'s',i=>cs[i][c])).join('')}${T.map(t=>row(TN[t],i=>ls[i][t])).join('')}${row('majority bonus',i=>bo[i])}${row('nature tokens',i=>g.ps[i].cl)}${row('Total',i=>tot[i],'tot')}</tbody></table><div class="row"><button class="btn ghost" data-close>Look around</button><button class="btn sun" data-go="play">Play again</button></div>`)}
 
 /* ===== my moves ===== */
 function choose(i,part){const g=S.g;if(!mine())return toast(g.over?"Game's over!":"Hang on, it's not your turn yet!");if(g.ph==='crit')return toast('You already put the tile down.');
@@ -326,11 +328,11 @@ function choose(i,part){const g=S.g;if(!mine())return toast(g.over?"Game's over!
  g.pv=null;g.ph='tile';g.news=`You're taking the <b>${tname(g.mt[g.ti])}</b> tile and the <b>${CN[g.mcr[g.ci]]}</b>.`;render()}
 function back(){const g=S.g;g.why='';g.hintK=null;if(g.ph==='crit'){const t=g.ps[0].b[g.placed];g.pv={k:g.placed,rot:t.rot};delete g.ps[0].b[g.placed];g.placed=null;g.ph='tile'}else{g.ti=g.ci=g.pv=null;g.mix=false;g.ph='pick';g.news='Okay, pick again.'}render()}
 async function put(){const g=S.g,{k,rot}=g.pv;busy=true;await lay(g,0,k,rot);if(!live(g))return;busy=false;g.pv=null;g.why='';g.ph='crit';const c=g.mcr[g.ci];g.news=`Tile's down. Now the <b>${CN[c]}</b>.`;render()}
-function hint(){const g=S.g,why=[],b=g.ps[0].b;let head;const land=pl=>{const w=lands(b);b[pl.k]={...g.mt[pl.ti],rot:pl.rot};const a=lands(b);delete b[pl.k];T.filter(t=>a[t]>w[t]).forEach(t=>why.push(`Your ${TN[t]} ${t==='r'||t==='w'||t==='f'?'go':'goes'} from ${w[t]} to ${a[t]}.`))};
- const cw=(c,pts,k)=>{if(!k)return why.push(`There's no good spot for the ${CN[c]}, but you can just let it go.`);why.push(pts>0?`The ${CN[c]} gets you +${pts} right away.`:`The ${CN[c]} doesn't score yet, but it's a start.`);why.push(CS[c][0]+': '+CS[c][1].charAt(0).toLowerCase()+CS[c][1].slice(1))};
- if(g.ph==='pick'){const pl=plan(g,0);g.hintM=pl.ti;head=`I'd take the <b>${tname(g.mt[pl.ti])}</b> tile with the <b>${CN[g.mcr[pl.ci]]}</b>.`;land(pl);cw(g.mcr[pl.ci],pl.pts,pl.ck);if(pl.solo)why.push('It can sit on a one-land tile, so you get a clover too.')}
+function hint(){const g=S.g,why=[],b=g.ps[0].b;let head;const land=pl=>{const w=lands(b);b[pl.k]={...g.mt[pl.ti],rot:pl.rot};const a=lands(b);delete b[pl.k];T.filter(t=>a[t]>w[t]).forEach(t=>why.push(`Your ${TN[t]} ${t==='f'?'go':'goes'} from ${w[t]} to ${a[t]}.`))};
+ const cw=(c,pts,k)=>{if(!k)return why.push(`There's no good spot for the ${CN[c]}, but you can just put it back in the bag.`);why.push(pts>0?`The ${CN[c]} gets you +${pts} right away.`:`The ${CN[c]} doesn't score yet, but it's a start.`);why.push(CS[c][0]+': '+CS[c][1].charAt(0).toLowerCase()+CS[c][1].slice(1))};
+ if(g.ph==='pick'){const pl=plan(g,0);g.hintM=pl.ti;head=`I'd take the <b>${tname(g.mt[pl.ti])}</b> tile with the <b>${CN[g.mcr[pl.ci]]}</b>.`;land(pl);cw(g.mcr[pl.ci],pl.pts,pl.ck);if(pl.solo)why.push('It can go on a keystone tile, so you get a nature token too.')}
  else if(g.ph==='tile'){const pl=plan(g,0,{ti:g.ti,ci:g.ci});g.pv={k:pl.k,rot:pl.rot};head="Put it right there. See how it lines up?";land(pl);if(!why.length)why.push('Nothing connects yet, but it leaves you room to grow.')}
- else{const c=g.mcr[g.ci],d=bestDrop(b,c);g.hintK=d.k;if(d.k){head='The thick gold one. Go for it.';cw(c,d.pts,d.k);if(b[d.k].solo)why.push("It's a one-land tile, so you get a clover too.")}else{head="I'd let that one go.";why.push('Every spot would cost you points.')}}
+ else{const c=g.mcr[g.ci],d=bestDrop(b,c);g.hintK=d.k;if(d.k){head='The thick gold one. Go for it.';cw(c,d.pts,d.k);if(b[d.k].solo)why.push("It's a keystone tile, so you get a nature token too.")}else{head="I'd put that one back in the bag.";why.push('Every spot would cost you points.')}}
  g.news=`<b>Sam</b> (watching): “${head}”`;g.why=`<ul>${why.map(w=>`<li>${w}</li>`).join('')}</ul>`;render()}
 function menu(){sheet(`<h3>Menu</h3>${speedSeg()}${togs()}<button class="btn ghost" data-go="learn">Rules again</button><button class="btn ghost" data-go="play">New game</button><button class="btn ghost" data-go="home">Home</button><button class="btn" data-close>Back to the game</button>`)}
 function go(w){close();if(wake){const r=wake;wake=null;r()}
@@ -354,7 +356,7 @@ function click(e){const t=e.target.closest('button,[data-spot],[data-drop]');if(
  if(has('spin')){g.pv.rot=(g.pv.rot+1)%6;return render()}if(has('put'))return put();if(has('back'))return back();if(has('hint'))return hint();
  if(d.drop)return finishTurn(d.drop);if(has('skipc'))return finishTurn(null);
  if(has('mix')){g.mix=!g.mix;g.ti=g.ci=null;g.hintM=null;g.why='';return render()}
- if(has('swap')){const s=same(g);if(!s)return;g.mcr=g.mcr.map(c=>{if(c!==s[0])return c;g.bag.push(c);return null}).map(c=>c||drawC(g));fixFour(g);g.swapped=true;g.ti=g.ci=null;g.hintM=null;g.why='';fresh=[0,1,2,3];say(`${who(0)} swap out the ${CN[s[0]]}s.`);return render()}}
+ if(has('swap')){const s=same(g);if(!s)return;g.mcr=g.mcr.map(c=>{if(c!==s[0])return c;g.bag.push(c);return null}).map(c=>c||drawC(g));fixFour(g);g.swapped=true;g.ti=g.ci=null;g.hintM=null;g.why='';fresh=[0,1,2,3];say(`${who(0)} wipe the ${CN[s[0]]}s.`);return render()}}
 function change(e){const k=e.target.dataset.tog;if(k){S.set[k]=e.target.checked;save()}}
 app.addEventListener('click',click);app.addEventListener('change',change);
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-spot],[data-drop]')){e.preventDefault();click(e)}});

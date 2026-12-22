@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ff5c8a">
+<title>Sweet Workshop board game</title>
+<meta name="claude:search" content="Sweet Workshop is a chip-collecting, card-discount board game practice page in casual English: grab flavor chips, buy treat cards that make later cards cheaper, bring guests over and race to 15 stars. A picture tutorial and quiz cover the rules and scoring, then you play with computer friends CP1 and CP2 while chips and cards fly across a pink bakery table, with a watching friend giving tips. Built for iPhone and iPad; good for picking up everyday board-game English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#faf9f5,#262624);--table:light-dark(#ffc6d6,#43202f);--panel:light-dark(#fff,#391b29);--panel2:light-dark(#fff4f7,#4a2536);
+--ink:light-dark(#3a1626,#ffeef3);--mut:light-dark(#8a5468,#d9a9bb);--line:light-dark(#f3b6c8,#6a3348);
+--acc:#ff3d7f;--acc2:light-dark(#d81b60,#ff7aa6);--cp1:#2f6fde;--cp2:#8a4fd6;--ok:#16a34a;
+--k-s:#d7263d;--k-b:#1e5bc6;--k-l:#f7f5ef;--k-a:#1d9a52;--k-c:#2a2a2e;--k-h:#e8b417;--t1:#2e9d57;--t2:#d99a00;--t3:#2f6fde;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1,h2,h3,.j{font-family:Fredoka,Nunito,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:48px;padding:10px 20px;border-radius:16px;background:var(--acc);color:#fff;font:20px/1 Fredoka,sans-serif;box-shadow:0 4px 0 #b8124f;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8124f}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(16px + var(--sat)) max(16px,var(--sar)) calc(24px + var(--sab)) max(16px,var(--sal))}
+
+/* chips */
+.chip{--s:40px;--c:#999;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:inline-grid;place-items:center;color:#fff;font:calc(var(--s)*.4)/1 Fredoka,sans-serif;
+background:radial-gradient(circle,var(--c) 56%,rgba(255,255,255,.9) 57% 62%,transparent 63%),repeating-conic-gradient(var(--e,#fff) 0 14deg,var(--c) 14deg 45deg);box-shadow:0 2px 0 rgba(0,0,0,.28);text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.c-s{--c:var(--k-s)}.c-b{--c:var(--k-b)}.c-l{--c:var(--k-l)}.c-a{--c:var(--k-a)}.c-c{--c:var(--k-c)}.c-h{--c:var(--k-h)}
+.chip.c-l{--e:#9a9a9a;color:#333;text-shadow:none}
+.cc{width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font:13px/20px Fredoka,sans-serif;text-align:center;flex:none}
+.cc.c-l,.sq.c-l{color:#333;box-shadow:inset 0 0 0 1.5px #a9a9a9}
+.gem{width:22px;height:20px;color:var(--c)}
+
+/* cards */
+.card{--c:#999;position:relative;width:100%;max-width:118px;aspect-ratio:5/7;border-radius:10px;background:#fffaf1;color:#3a1626;border:3px solid var(--tc,#999);
+box-shadow:0 3px 0 rgba(0,0,0,.14);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:3px 4px 4px;transition:transform .2s,box-shadow .2s}
+.card.t1{--tc:var(--t1);background:#effaf1}.card.t2{--tc:var(--t2);background:#fff7dc}.card.t3{--tc:var(--t3);background:#ecf3ff}
+.card.b-l .art{color:#d8c9a8}
+.card.empty{border:2px dashed var(--line);background:transparent;box-shadow:none}
+.ctop{display:flex;justify-content:space-between;align-items:center;height:22px}
+.pts{font:18px/1 Fredoka,sans-serif;color:#e0315f}
+.art{color:var(--c);display:grid;place-items:center}.art svg{width:86%;max-height:100%}
+.cost{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-end}
+.card.can{box-shadow:0 0 0 4px #ffc400,0 0 20px 6px rgba(255,186,0,.9);transform:translateY(-3px);animation:glow 1.2s ease-in-out infinite;z-index:1}
+.card.can::after{content:"you can buy";position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:#ffc400;color:#3a1626;font:13px/1 Fredoka,sans-serif;padding:4px 7px;border-radius:9px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.mine .card:not(.can):not(.empty):not(.focus){filter:grayscale(.2);opacity:.8}
+.mine .market{gap:16px;padding-top:16px}
+.mine .deck{filter:grayscale(.2);opacity:.8}
+.card.focus{transform:translateY(-6px) scale(1.06);box-shadow:0 0 0 4px var(--acc),0 8px 20px rgba(0,0,0,.25);z-index:2}
+.card.new{animation:pop .45s ease-out}
+@keyframes glow{50%{box-shadow:0 0 0 4px #ffe066,0 0 8px 2px rgba(255,186,0,.5)}}
+@keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+.deck{position:relative;width:100%;max-width:118px;aspect-ratio:5/7;border-radius:10px;display:grid;place-items:center;text-align:center;color:#fff;font:15px/1.15 Fredoka,sans-serif;
+box-shadow:3px 3px 0 rgba(0,0,0,.15),6px 6px 0 rgba(0,0,0,.08)}
+.deck.t1{background:var(--t1)}.deck.t2{background:var(--t2)}.deck.t3{background:var(--t3)}
+.deck small{display:block;font-size:13px;opacity:.9}
+
+/* guests */
+.guest{display:flex;align-items:center;gap:6px;background:var(--panel);border-radius:14px;padding:5px 8px 5px 5px;box-shadow:0 2px 0 var(--line);flex:none}
+.guest svg{width:40px;height:40px;flex:none}
+.guest .gn{font:15px/1 Fredoka,sans-serif}
+.guest .gr{display:flex;gap:3px;margin-top:3px}
+.sq{width:20px;height:22px;border-radius:5px;background:var(--c);color:#fff;font:13px/22px Fredoka,sans-serif;text-align:center}
+.g3{font:15px Fredoka,sans-serif;color:#e0315f;margin-left:2px}
+
+/* home */
+.home{min-height:100%;display:grid;align-content:center}
+.hero{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(40px,9vw,64px);color:var(--acc2)}
+.hero p{font-size:18px;margin:10px 0 0}
+.shop{background:var(--table);border-radius:28px;padding:20px;position:relative;overflow:hidden;min-height:260px}
+.awning{position:absolute;inset:0 0 auto 0;height:34px;background:repeating-linear-gradient(90deg,var(--acc) 0 34px,#fff 34px 68px);border-radius:0 0 50% 50%/0 0 14px 14px}
+.shop .scene{position:relative;margin-top:30px;display:grid;gap:14px}
+.fan{display:flex;justify-content:center;gap:10px}.fan .card{width:84px}
+.fan .card:nth-child(1){transform:rotate(-7deg)}.fan .card:nth-child(3){transform:rotate(7deg)}
+.stack{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.menu{display:grid;gap:12px;margin-top:22px}
+.menu .btn{width:100%;font-size:22px;min-height:58px}
+.seg{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:16px;box-shadow:0 2px 0 var(--line)}
+.seg button{flex:1;min-height:44px;border-radius:12px;font:17px Fredoka,sans-serif}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.opt{display:grid;gap:8px;margin-top:6px}
+.opt label{font:16px Fredoka,sans-serif;color:var(--mut)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-radius:14px;padding:8px 12px;min-height:48px;box-shadow:0 2px 0 var(--line)}
+.tog input{width:26px;height:26px;accent-color:var(--acc)}
+
+/* learn & quiz */
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.lhead h2{font-size:24px}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc);width:24px;border-radius:6px}
+.lcard{background:var(--panel);border-radius:26px;padding:20px;box-shadow:0 4px 0 var(--line);display:grid;gap:16px}
+@media(min-width:760px){.lcard{grid-template-columns:1.1fr 1fr;align-items:center;padding:28px}}
+.lcard h3{font-size:clamp(28px,6vw,40px);color:var(--acc2)}
+.lcard .tx{font-size:19px;line-height:1.6}
+.lcard .tx b{color:var(--acc2)}
+.vis{background:var(--table);border-radius:20px;padding:16px;display:grid;gap:12px;place-items:center;min-height:190px}
+.row2{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.vis .card{width:76px}
+.lbl{font:15px Fredoka,sans-serif;text-align:center}
+.big{font:44px/1 Fredoka,sans-serif;color:var(--acc2)}
+.mini{width:100%;max-width:330px;display:grid;gap:6px}
+.mz{border-radius:12px;padding:8px;background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:8px;font:15px Fredoka,sans-serif}
+.mz .r{display:flex;gap:4px}
+.mz .r i{width:16px;height:22px;border-radius:4px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.act{background:var(--panel);border-radius:14px;padding:10px;text-align:center;display:grid;gap:6px;justify-items:center;font:15px/1.25 Fredoka,sans-serif}
+.act .n{background:var(--acc);color:#fff;border-radius:50%;width:26px;height:26px;line-height:26px}
+.eq{font:22px Fredoka,sans-serif}
+.xmark{position:relative}.xmark::after{content:"";position:absolute;inset:40% -3px auto;height:4px;background:#d00;transform:rotate(-30deg);border-radius:2px}
+.qopts{display:grid;gap:10px}
+.qopt{min-height:56px;border-radius:16px;background:var(--panel2);border:3px solid var(--line);font:19px Fredoka,sans-serif;padding:8px 14px;text-align:left}
+.qopt.right{border-color:var(--ok);background:#dcfce7;color:#14532d}
+.qopt.wrong{border-color:#e11d48;background:#ffe4e6;color:#881337}
+.fb{font-size:18px;padding:12px 14px;border-radius:14px;background:var(--panel2)}
+.navb{display:flex;gap:10px;justify-content:space-between}
+
+/* game */
+.game{height:100%;display:flex;flex-direction:column}
+.gbar{display:flex;align-items:center;gap:8px;padding:calc(6px + var(--sat)) max(10px,var(--sar)) 6px max(10px,var(--sal));background:var(--acc);color:#fff}
+.gbar .ttl{flex:1;font:19px/1.1 Fredoka,sans-serif;text-align:center}
+.gbar button{min-height:40px;min-width:44px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.22);font:16px Fredoka,sans-serif}
+.gmain{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;padding:10px max(10px,var(--sar)) calc(14px + var(--sab)) max(10px,var(--sal))}
+.lcol,.rcol{display:contents}
+.o-opps{order:1}.o-news{order:2}.o-guests{order:3}.o-market{order:4}.o-bank{order:5}.o-me{order:6}.o-act{order:7}.o-log{order:8}
+@media(max-width:859px){.o-act{position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 14px rgba(60,10,30,.18)}
+ .shop{order:-1;min-height:0;padding:14px}.shop .scene{margin-top:26px;gap:10px}.fan .card{width:66px}.shop .guest{display:none}.shop .stack .chip{--s:34px!important}}
+@media(min-width:860px){
+ .gmain{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);align-items:start;max-width:1280px;margin:0 auto;width:100%;gap:14px}
+ .lcol,.rcol{display:flex;flex-direction:column;gap:12px}
+ .rcol{position:sticky;top:0}
+}
+.box{background:var(--panel);border-radius:18px;padding:10px;box-shadow:0 3px 0 var(--line)}
+.box h4{margin:0 0 6px;font:15px Fredoka,sans-serif;color:var(--mut);font-weight:400}
+.guests{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.market{display:grid;gap:8px;background:var(--table);border-radius:18px;padding:10px}
+.mrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;justify-items:center}
+.bank{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;background:var(--table);border-radius:18px;padding:10px 6px 8px}
+.bk{display:grid;justify-items:center;gap:2px;position:relative;padding:4px 0;border-radius:12px;transition:transform .15s}
+.bk .chip{--s:46px}
+.bk .cnt{position:absolute;top:0;right:calc(50% - 32px);background:var(--ink);color:var(--panel);font:13px/20px Fredoka,sans-serif;min-width:20px;height:20px;border-radius:10px;text-align:center;padding:0 4px}
+.bk .nm{font:13px Fredoka,sans-serif;color:var(--ink)}
+.bk.sel{transform:translateY(-6px);background:rgba(255,255,255,.55)}
+.bk.sel .chip{box-shadow:0 0 0 3px var(--acc),0 6px 10px rgba(0,0,0,.3)}
+.bk .pk{position:absolute;bottom:22px;left:calc(50% + 10px);background:var(--acc);color:#fff;font:13px/22px Fredoka,sans-serif;width:22px;height:22px;border-radius:50%;text-align:center}
+.bk.empty .chip{opacity:.3}
+.opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pl{background:var(--panel);border-radius:16px;padding:8px;box-shadow:0 3px 0 var(--line);border:3px solid transparent;transition:border-color .2s}
+.pl.turn{border-color:var(--pc,var(--acc));box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,var(--acc)) 30%,transparent)}
+.plh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.plh .nm{font:18px/1 Fredoka,sans-serif;color:var(--pc,var(--acc))}
+.plh .st{font:19px/1 Fredoka,sans-serif;color:#e0315f;margin-left:auto;white-space:nowrap}
+.plh small{font-size:13px;color:var(--mut);width:100%}
+.hold{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin-top:6px}
+.hc{display:grid;justify-items:center;gap:3px}
+.hc .sq{width:100%;max-width:30px}
+.hc .chip{--s:30px;font-size:14px}
+.pl.cp .hc .chip{--s:24px;font-size:13px}
+.pl.cp .hc .sq{height:20px;line-height:20px}
+.res{display:flex;gap:6px;margin-top:8px;align-items:center;min-height:30px;flex-wrap:wrap}
+.res .card{width:58px}
+.pl.cp .res .card{width:40px;border-width:2px}
+.pl.cp .res .card .art,.pl.cp .res .card .cost{display:none}
+.pl.cp .res .card{aspect-ratio:auto;height:34px;grid-template-rows:auto}
+.res .lb{font-size:13px;color:var(--mut)}
+.news{background:var(--panel);border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 var(--line);display:flex;gap:10px;align-items:center;min-height:64px}
+.news svg{width:44px;height:44px;flex:none}
+.news .msg{font:17px/1.35 Fredoka,sans-serif}
+.news .msg .chip{--s:22px;font-size:12px;vertical-align:middle;margin:0 1px}
+.gpick{display:grid;gap:10px;margin-top:10px}.gpick button{display:grid;gap:6px;justify-items:start;text-align:left;background:var(--panel2);border:3px solid var(--acc);border-radius:16px;padding:10px;min-height:44px}
+.gwhy{font-size:16px;line-height:1.4}
+.whyh{margin-top:6px;font:15px Fredoka,sans-serif;color:var(--acc2)}
+.why{margin:2px 0 0;padding-left:20px;font:15px/1.45 Nunito,sans-serif}.why li{margin:2px 0}
+.news .tip{font-size:15px;color:var(--mut);margin-top:3px;font-family:Nunito,sans-serif}
+.actbar{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:18px;padding:8px;box-shadow:0 3px 0 var(--line);min-height:64px;flex-wrap:wrap}
+.actbar .pick{flex:1;display:flex;gap:4px;align-items:center;font:16px Fredoka,sans-serif;min-height:44px}
+.actbar .pick .chip{--s:34px}
+.actbar .btn{min-height:46px;padding:8px 16px;font-size:18px}
+.log{background:var(--panel);border-radius:18px;padding:8px 12px;box-shadow:0 3px 0 var(--line)}
+.log summary{font:16px Fredoka,sans-serif;min-height:36px;display:flex;align-items:center;cursor:pointer}
+.log ol{margin:0;padding-left:22px;max-height:240px;overflow:auto;font-size:15px}
+.log li{margin:3px 0}.log .chip{--s:18px;font-size:11px;vertical-align:middle}
+.turnpill{display:inline-block;padding:2px 10px;border-radius:999px;background:#fff;color:var(--pc,var(--acc));font:15px Fredoka,sans-serif}
+
+/* overlays */
+.fly{position:fixed;left:0;top:0;z-index:80;pointer-events:none;will-change:transform}
+.fly .card{width:70px}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(40,10,25,.45);display:grid;align-items:end;justify-items:center}
+@media(min-width:700px){.ov{align-items:center}}
+.sheet{background:var(--panel);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:18px max(18px,var(--sar)) calc(18px + var(--sab)) max(18px,var(--sal));max-height:92%;overflow:auto;animation:up .25s ease-out}
+@media(min-width:700px){.sheet{border-radius:26px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:26px;color:var(--acc2);margin-bottom:10px}
+.shbody{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:start}
+.shbody .card{width:110px}
+.calc{display:grid;gap:6px;font-size:15px}
+.calc .ln{display:flex;align-items:center;gap:6px;background:var(--panel2);border-radius:10px;padding:4px 8px;flex-wrap:wrap}
+.calc .ln b{font-family:Fredoka,sans-serif;font-weight:400}
+.calc .ok{color:var(--ok)}.calc .no{color:#e11d48}
+.verdict{font:19px Fredoka,sans-serif;margin:12px 0}
+.shbtn{display:flex;gap:8px;flex-wrap:wrap}.shbtn .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--sab));transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:16px;font:17px Fredoka,sans-serif;max-width:90vw;text-align:center;animation:up .2s}
+.discard{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.discard button{display:grid;justify-items:center;gap:2px;font:15px Fredoka,sans-serif}
+.discard .chip{--s:48px}
+table.score{width:100%;border-collapse:collapse;font-size:17px;margin:8px 0}
+table.score th,table.score td{padding:8px 6px;text-align:center;border-bottom:2px solid var(--line)}
+table.score th{font:15px Fredoka,sans-serif;color:var(--mut);font-weight:400}
+table.score td:first-child{text-align:left;font-family:Fredoka,sans-serif}
+table.score tr.win td{background:#fff3b0;color:#3a1626}
+.mlist{display:grid;gap:10px}
+.speed{margin:4px 0 10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><h1 style="color:#d81b60">Sweet Workshop</h1><p>Loading…</p></div></div>
+<script>
+{
+/* ===== 기본 데이터 ===== */
+const F=['s','b','l','a','c'], ALL=[...F,'h'];
+const FN={s:'Strawberry',b:'Blueberry',l:'Vanilla',a:'Apple',c:'Choco',h:'Honey'};
+const fn=c=>FN[c].toLowerCase();
+const FL={s:'S',b:'B',l:'V',a:'A',c:'C',h:'H'};
+const TN={1:'cookie',2:'cupcake',3:'wedding cake'};
+const GOAL=15, MAXCHIP=10, KEY='sweet-workshop-v1';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 카드 가격 패턴: {상대위치:개수}, 별 — 0번은 카드 자기 맛 */
+const PAT={
+ 1:[[{1:1,2:1,3:1},0],[{1:2,3:1},0],[{2:2,4:1},0],[{1:1,2:1,3:1,4:1},0],[{0:1,2:2},0],[{3:4},1]],
+ 2:[[{1:2,2:3},1],[{0:2,3:2,4:2},1],[{2:5},2],[{1:4,3:2},2],[{4:6},3]],
+ 3:[[{1:3,2:3,3:5},3],[{2:7},4],[{0:3,2:6,3:3},4],[{0:3,2:7},5]]};
+const GUESTS=[
+ {id:'g1',a:'rabbit',n:'bunny',req:{s:3,b:3,l:3}},{id:'g2',a:'bear',n:'bear',req:{c:4,l:4}},
+ {id:'g3',a:'cat',n:'kitty',req:{b:3,a:3,c:3}},{id:'g4',a:'fox',n:'fox',req:{s:4,c:4}},
+ {id:'g5',a:'panda',n:'panda',req:{a:4,b:4}},{id:'g6',a:'mouse',n:'mouse',req:{l:3,a:3,s:3}},
+ {id:'g7',a:'penguin',n:'penguin',req:{b:4,s:4}},{id:'g8',a:'dog',n:'puppy',req:{c:3,s:3,a:3}}];
+const PC=['var(--acc)','var(--cp1)','var(--cp2)'];
+
+/* ===== 그림 ===== */
+const ART={
+1:'<svg viewBox="0 0 40 28"><ellipse cx="20" cy="16" rx="16" ry="10.5" fill="#cf8b45"/><ellipse cx="20" cy="13.5" rx="16" ry="10" fill="#f0c07a"/><circle cx="13" cy="11" r="2.7" fill="currentColor"/><circle cx="24" cy="8.5" r="2.7" fill="currentColor"/><circle cx="28" cy="15" r="2.7" fill="currentColor"/><circle cx="18" cy="17" r="2.7" fill="currentColor"/></svg>',
+2:'<svg viewBox="0 0 40 32"><path d="M10 17h20l-3 13H13z" fill="#f3b26b"/><path d="M15 17l1.4 13M20 17v13M25 17l-1.4 13" stroke="#d98a3e" stroke-width="1.3"/><path d="M8 18c-2.5-5 2.5-8.5 6-7 1-5.5 11-5.5 12 0 3.5-1.5 8.5 2 6 7z" fill="currentColor"/><path d="M12.5 13.5c3-2 7.5-2 10 0" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="20" cy="5.5" r="3" fill="#d81b3c"/></svg>',
+3:'<svg viewBox="0 0 40 34"><ellipse cx="20" cy="31.5" rx="17" ry="2.3" fill="#000" opacity=".12"/><g stroke="#e3cfc0" stroke-width=".8"><rect x="5" y="21" width="30" height="10" rx="2" fill="#fff"/><rect x="10" y="12.5" width="20" height="8.5" rx="2" fill="#fff"/><rect x="14" y="5.5" width="12" height="7" rx="2" fill="#fff"/></g><path d="M5 23v-0.5a2 2 0 012-2h26a2 2 0 012 2v1.5c-2 0-2 2.5-4 2.5s-2-2.5-4-2.5-2 2.5-4 2.5-2-2.5-4-2.5-2 2.5-4 2.5-2-2.5-4-2.5-2 2.5-4 2.5S7 23 5 23z" fill="currentColor"/><path d="M10 14.5a2 2 0 012-2h16a2 2 0 012 2v.5c-2 0-2 2-4 2s-2-2-4-2-2 2-4 2-2-2-4-2-2 2-4 2z" fill="currentColor"/><path d="M14 7.5a2 2 0 012-2h8a2 2 0 012 2c-2 0-2 1.6-4 1.6S20 7.5 20 7.5s-2 1.6-4 1.6c0-1.6-2-1.6-2-1.6z" fill="currentColor"/><circle cx="20" cy="3.6" r="2.3" fill="#d81b3c"/></svg>'};
+function face(a){
+ const E={rabbit:'<ellipse cx="14" cy="9" rx="3.6" ry="9" fill="#f4f4f4" stroke="#ddd"/><ellipse cx="26" cy="9" rx="3.6" ry="9" fill="#f4f4f4" stroke="#ddd"/><ellipse cx="14" cy="9" rx="1.6" ry="6" fill="#ffb3c6"/><ellipse cx="26" cy="9" rx="1.6" ry="6" fill="#ffb3c6"/>',
+  bear:'<circle cx="9" cy="14" r="5.5" fill="#9a6a43"/><circle cx="31" cy="14" r="5.5" fill="#9a6a43"/>',
+  cat:'<path d="M7 20L9 6l9 8z M33 20L31 6l-9 8z" fill="#f2a65a"/>',
+  fox:'<path d="M6 20L8 4l10 9z M34 20L32 4l-10 9z" fill="#f07a2a"/>',
+  panda:'<circle cx="9" cy="13" r="5.5" fill="#2b2b33"/><circle cx="31" cy="13" r="5.5" fill="#2b2b33"/>',
+  mouse:'<circle cx="8" cy="12" r="7.5" fill="#c3c3cf"/><circle cx="32" cy="12" r="7.5" fill="#c3c3cf"/><circle cx="8" cy="12" r="4" fill="#ffc2d1"/><circle cx="32" cy="12" r="4" fill="#ffc2d1"/>',
+  penguin:'',dog:''}[a];
+ const H={rabbit:'#f8f8f8',bear:'#a9784f',cat:'#f5b26b',fox:'#f58a3a',panda:'#fafafa',mouse:'#d0d0da',penguin:'#2b2b3a',dog:'#e0aa6c'}[a];
+ let extra='';
+ if(a==='panda')extra='<ellipse cx="14.5" cy="23.5" rx="3.8" ry="4.6" fill="#2b2b33"/><ellipse cx="25.5" cy="23.5" rx="3.8" ry="4.6" fill="#2b2b33"/>';
+ if(a==='penguin')extra='<ellipse cx="20" cy="27" rx="9" ry="8.5" fill="#fff"/>';
+ if(a==='fox')extra='<path d="M9 28c4 6 18 6 22 0-4 2-7-1-11 3-4-4-7-1-11-3z" fill="#fff"/>';
+ if(a==='bear')extra='<ellipse cx="20" cy="29" rx="6" ry="4.5" fill="#e8c9a0"/>';
+ const ears2=a==='dog'?'<ellipse cx="8" cy="24" rx="4.5" ry="9" fill="#8b5a2b" transform="rotate(18 8 24)"/><ellipse cx="32" cy="24" rx="4.5" ry="9" fill="#8b5a2b" transform="rotate(-18 32 24)"/>':'';
+ const eyeC=a==='panda'?'#fff':'#2a1a1a';
+ const nose=a==='penguin'?'<path d="M17 28h6l-3 3.5z" fill="#ff9f1c"/>':'<ellipse cx="20" cy="28" rx="2.2" ry="1.6" fill="#3a2020"/>';
+ return `<svg viewBox="0 0 40 40" aria-hidden="true">${E}<circle cx="20" cy="25" r="13" fill="${H}" ${a==='rabbit'||a==='panda'?'stroke="#ddd"':''}/>${extra}${ears2}<circle cx="15" cy="23.5" r="1.9" fill="${eyeC}"/><circle cx="25" cy="23.5" r="1.9" fill="${eyeC}"/>${nose}<circle cx="11" cy="28" r="2" fill="#ff8fab" opacity=".5"/><circle cx="29" cy="28" r="2" fill="#ff8fab" opacity=".5"/></svg>`;
+}
+const GEM='<svg class="gem" viewBox="0 0 22 20" aria-hidden="true"><path d="M6 1.5h10l4.5 5.5L11 18.5 1.5 7z" fill="currentColor" stroke="rgba(0,0,0,.45)" stroke-width="1"/><path d="M1.5 7h19M6 1.5 8 7l3 11.5L14 7l2-5.5M8 7l3-5.5L14 7" stroke="rgba(255,255,255,.7)" stroke-width=".9" fill="none"/></svg>';
+const chipH=(c,s=40,t)=>`<span class="chip c-${c}" style="--s:${s}px">${t==null?FL[c]:t}</span>`;
+const sqH=(c,n)=>`<span class="sq c-${c}">${n}</span>`;
+function cardH(k,cls='',withId=true){
+ if(!k) return '<div class="card empty"></div>';
+ const cost=F.filter(c=>k.cost[c]).map(c=>`<span class="cc c-${c}">${k.cost[c]}</span>`).join('');
+ return `<div class="card t${k.t} b-${k.b} ${cls}" style="--c:var(--k-${k.b})" ${withId?`id="card-${k.id}"`:''} data-id="${k.id}" role="button" tabindex="0" aria-label="${FN[k.b]} ${TN[k.t]}, ${k.p} stars"><div class="ctop"><b class="pts">${k.p?'★'+k.p:''}</b>${GEM}</div><div class="art">${ART[k.t]}</div><div class="cost">${cost}</div></div>`;
+}
+function guestH(g,withId=true){
+ return `<div class="guest" ${withId?`id="guest-${g.id}"`:''}>${face(g.a)}<div><div class="gn">${g.n} <span class="g3">★3</span></div><div class="gr">${F.filter(c=>g.req[c]).map(c=>sqH(c,g.req[c])).join('')}</div></div></div>`;
+}
+const mk=(t,b,cost,p)=>({id:'x'+t+b+p+Object.values(cost).join(''),t,b,p,cost});
+
+/* ===== 상태 ===== */
+let S, busy=false, sel=[], toastT, tapWait=null, hintId=null, skipping=false;
+const def=()=>({screen:'home',step:0,q:{i:0,score:0,pick:null},set:{speed:'normal',step:false,coach:true,n:3},g:null});
+const $=id=>document.getElementById(id);
+const app=$('app');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function spd(){if(skipping)return 0.05;if(reduce)return .25;return {slow:1.6,normal:1,fast:.45}[S.set.speed]||1}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*spd()));
+const total=o=>ALL.reduce((s,c)=>s+(o[c]||0),0);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function bonus(p){const b={s:0,b:0,l:0,a:0,c:0};p.cards.forEach(k=>b[k.b]++);return b}
+const cardStars=p=>p.cards.reduce((s,k)=>s+k.p,0);
+const score=p=>cardStars(p)+p.guests.length*3;
+function payPlan(p,k){const b=bonus(p);let gold=0;const pay={s:0,b:0,l:0,a:0,c:0,h:0};
+ for(const c of F){const n=Math.max(0,(k.cost[c]||0)-b[c]);const u=Math.min(n,p.chips[c]);pay[c]=u;gold+=n-u}
+ pay.h=Math.min(gold,p.chips.h);return {pay,short:gold-pay.h}}
+const canBuy=(p,k)=>payPlan(p,k).short<=0;
+const subj=p=>p.cp?p.name:'You';
+const vb=(p,a,b)=>p.cp?a:b;
+const cname=k=>`${fn(k.b)} ${TN[k.t]}`;
+
+function newGame(n){
+ const decks={1:[],2:[],3:[]};
+ for(const t of [1,2,3]) F.forEach((b,i)=>PAT[t].forEach(([pat,p],j)=>{const cost={};for(const o in pat)cost[F[(i+ +o)%5]]=pat[o];decks[t].push({id:`k${t}${b}${j}`,t:+t,b,p,cost})}));
+ for(const t of [1,2,3]) shuffle(decks[t]);
+ const per=n===2?4:5, bank={h:5};F.forEach(c=>bank[c]=per);
+ const players=['You','CP1','CP2'].slice(0,n).map((name,i)=>({name,cp:i>0,chips:{s:0,b:0,l:0,a:0,c:0,h:0},cards:[],reserved:[],guests:[]}));
+ return {n,players,bank,decks,market:{1:[null,null,null,null],2:[null,null,null,null],3:[null,null,null,null]},
+  guests:shuffle(GUESTS.slice()).slice(0,n+1),turn:0,round:1,final:false,over:false,dealing:true,shown:{bank:false,guests:false},
+  news:'Setting up…',log:[],fresh:null,focus:null};
+}
+
+/* ===== 공통 화면 조각 ===== */
+function toast(t){clearTimeout(toastT);document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);toastT=setTimeout(()=>d.remove(),2200)}
+function fly(from,to,html,dur=650){
+ if(!from||!to)return Promise.resolve();
+ const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+ const d=document.createElement('div');d.className='fly';d.innerHTML=html;document.body.appendChild(d);
+ const w=d.offsetWidth,h=d.offsetHeight;
+ d.style.transform=`translate(${a.left+a.width/2-w/2}px,${a.top+a.height/2-h/2}px)`;
+ d.getBoundingClientRect();
+ const t=Math.max(30,dur*spd());
+ d.style.transition=`transform ${t}ms cubic-bezier(.45,0,.25,1)`;
+ d.style.transform=`translate(${b.left+b.width/2-w/2}px,${b.top+b.height/2-h/2}px) scale(.92)`;
+ return new Promise(r=>setTimeout(()=>{d.remove();r()},t+20));
+}
+const flyMany=(list)=>Promise.all(list.map((f,i)=>sleep(i*110).then(f)));
+function overlay(html,cls=''){closeOv();const o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML=`<div class="sheet ${cls}">${html}</div>`;
+ o.addEventListener('click',e=>{if(e.target===o&&!o.dataset.lock)closeOv()});document.body.appendChild(o);return o}
+function closeOv(){$('ov')?.remove()}
+
+/* ===== 홈 ===== */
+function homeV(){
+ const sample=[{t:1,b:'s',p:0,cost:{b:1,l:1,a:1}},{t:2,b:'b',p:2,cost:{a:4,c:2}},{t:3,b:'l',p:4,cost:{c:7}}];
+ const n=S.set.n, sp=S.set.speed;
+ return `<div class="wrap home"><div class="hero">
+ <div><h1>Sweet Workshop</h1><p>Grab flavor chips and buy treat cards.<br>Every card you own makes the next one cheaper.<br>First to <b>15 stars</b> wins!</p>
+ <div class="menu">
+  <button class="btn" data-go="learn">How do you play?</button>
+  <button class="btn ghost" data-go="quiz">Quick quiz</button>
+  <button class="btn" data-go="play" style="background:#ff8a00;box-shadow:0 4px 0 #b45f00">Let's play!</button>
+  ${S.g&&!S.g.over?'<button class="btn ghost" data-go="resume">Keep playing</button>':''}
+ </div>
+ <div class="opt" style="margin-top:18px">
+  <label>Who's playing?</label>
+  <div class="seg"><button data-n="2" aria-pressed="${n===2}">Me + CP1</button><button data-n="3" aria-pressed="${n===3}">Me + CP1 + CP2</button></div>
+  <label>Speed</label>
+  <div class="seg"><button data-sp="slow" aria-pressed="${sp==='slow'}">Chill</button><button data-sp="normal" aria-pressed="${sp==='normal'}">Normal</button><button data-sp="fast" aria-pressed="${sp==='fast'}">Fast</button></div>
+  <label class="tog" for="o-coach"><span>Table talk from friends</span><input type="checkbox" id="o-coach" ${S.set.coach?'checked':''}></label>
+  <label class="tog" for="o-step"><span>Pause after each CP turn</span><input type="checkbox" id="o-step" ${S.set.step?'checked':''}></label>
+ </div></div>
+ <div class="shop" aria-hidden="true"><div class="awning"></div><div class="scene">
+  <div class="fan">${sample.map(k=>cardH(k,'',false)).join('')}</div>
+  <div class="stack">${ALL.map(c=>chipH(c,44)).join('')}</div>
+  <div class="stack">${guestH(GUESTS[0],false)}${guestH(GUESTS[1],false)}</div>
+ </div></div>
+ </div></div>`;
+}
+
+/* ===== 튜토리얼 ===== */
+const LS=[
+ {h:'First to 15 stars',x:"You're running a little bakery.<br>Buy treat cards to earn <b>stars ★</b>.<br>Hit <b>15 stars</b> first and you win.",
+  v:()=>`<div class="row2">${cardH(mk(1,'a',{s:2,b:2},1),'',false)}${cardH(mk(2,'s',{l:5},2),'',false)}${cardH(mk(3,'c',{b:7},4),'',false)}</div><div class="big">★ 1 + 2 + 4 = 7</div>`},
+ {h:'The table',x:"Four spots: <b>guests</b>, the <b>card market</b>, the <b>chip bank</b>, and <b>your spot</b>.<br>The market has 3 rows. <b>Green</b> cookies (level 1) are cheap, <b>yellow</b> cupcakes (level 2) are mid, <b>blue</b> wedding cakes (level 3) cost a lot but give lots of stars.",
+  v:()=>`<div class="mini"><div class="mz">Guests ${face('rabbit').replace('<svg','<svg width="30" height="30"')}${face('bear').replace('<svg','<svg width="30" height="30"')}${face('cat').replace('<svg','<svg width="30" height="30"')}</div>
+  ${[3,2,1].map(t=>`<div class="mz" style="box-shadow:inset 6px 0 0 var(--t${t})">&nbsp;${TN[t]} <span class="r">${F.slice(0,4).map((c,i)=>`<i style="--c:var(--k-${F[(i+t)%5]})"></i>`).join('')}</span></div>`).join('')}
+  <div class="mz">Chip bank <span class="r">${ALL.map(c=>chipH(c,20,'')).join('')}</span></div><div class="mz" style="outline:3px solid var(--acc)">Your spot (chips, cards, reserved)</div></div>`},
+ {h:'Six kinds of chips',x:"Chips are your money. There are 5 flavors.<br><b>Honey</b> is special: it's <b>wild</b>, so it counts as any flavor.",
+  v:()=>`<div class="row2">${F.map(c=>`<div style="display:grid;justify-items:center;gap:4px">${chipH(c,50)}<span class="lbl">${FN[c]}</span></div>`).join('')}</div><div class="row2">${chipH('h',60)}<span class="lbl" style="font-size:20px">Honey = wild!</span></div>`},
+ {h:'One thing per turn',x:"On your turn, pick <b>just one</b> of these 4.<br>Then it's the next person's turn.",
+  v:()=>`<div class="acts">
+   <div class="act"><span class="n">1</span><div class="row2">${chipH('s',26)}${chipH('b',26)}${chipH('l',26)}</div>Take 3 different</div>
+   <div class="act"><span class="n">2</span><div class="row2">${chipH('a',26)}${chipH('a',26)}</div>Take 2 of the same<br>(only if there are 4+)</div>
+   <div class="act"><span class="n">3</span><div class="row2">${sqH('c','R')}${chipH('h',26)}</div>Reserve a card + grab a honey</div>
+   <div class="act"><span class="n">4</span><div class="row2">${sqH('s','★')}</div>Buy a card</div></div>`},
+ {h:'Buying a card',x:"The circles at the bottom are the <b>price</b>.<br>Pay those chips and the card's yours.<br>The chips you pay <b>go back to the bank</b>.",
+  v:()=>`<div class="row2">${cardH(mk(1,'b',{s:2,l:1},0),'',false)}<span class="eq">=</span>${chipH('s',36)}${chipH('s',36)}${chipH('l',36)}</div><div class="lbl">pay 2 strawberry + 1 vanilla</div>`},
+ {h:'Cards are discounts forever',x:"Cards you buy stay in front of you.<br>The <b>gem</b> in the corner is your <b>bonus</b>.<br>Got 2 strawberry cards? Every strawberry price is <b>2 cheaper</b>.",
+  v:()=>`<div class="row2"><div style="display:grid;gap:4px;justify-items:center"><div class="row2">${cardH(mk(1,'s',{b:2,a:1},0),'',false)}${cardH(mk(1,'s',{c:2,l:1},0),'',false)}</div><span class="lbl">your 2 strawberry cards</span></div></div>
+  <div class="row2">${cardH(mk(2,'l',{s:3},1),'',false)}<span class="eq">strawberry 3 − 2 = ${chipH('s',36,'1')}</span></div>`},
+ {h:'Guests drop by',x:"Each guest wants certain cards.<br>Once your <b>cards</b> match, <b>grab that guest</b> at the end of your turn.<br>Chips don't count, and it's not an action.<br>Each guest = <b>3 stars</b>!",
+  v:()=>`${guestH(GUESTS[1],false)}<div class="row2"><span class="lbl">4 choco cards + 4 vanilla cards</span></div><div class="big">The bear's in! ★3</div>`},
+ {h:'10 chips max',x:"You can hold <b>10 chips</b>, tops.<br>Go over and you put the extras back.<br>You can reserve <b>3 cards</b> max.",
+  v:()=>`<div class="row2" style="max-width:300px">${['s','s','b','l','l','a','c','c','b','h'].map(c=>chipH(c,30)).join('')}<span class="xmark">${chipH('a',30)}</span><span class="xmark">${chipH('b',30)}</span></div><div class="lbl">12 chips → put 2 back</div>`},
+ {h:'Scoring',x:"Your score = all your <b>card stars</b> + <b>3 per guest</b>.<br>0-star cards still matter. They're discounts!",
+  v:()=>`<div class="row2">${cardH(mk(1,'a',{s:4},1),'',false)}${cardH(mk(2,'b',{l:5},2),'',false)}<span class="eq">+</span>${face('fox').replace('<svg','<svg width="52" height="52"')}</div><div class="big" style="font-size:34px">1 + 2 + 3 = ★6</div>`},
+ {h:'Game end',x:"When someone hits 15 stars, <b>finish the round</b>.<br>Most stars <b>wins</b>.<br>Tied? Whoever has <b>fewer cards</b> wins.",
+  v:()=>`<div class="row2 j" style="font-size:22px"><span class="turnpill" style="--pc:var(--acc)">You</span>→<span class="turnpill" style="--pc:var(--cp1)">CP1</span>→<span class="turnpill" style="--pc:var(--cp2)">CP2</span>→ done</div><div class="big">★15</div><div class="lbl">we go around the table in order</div>`}
+];
+function learnV(){
+ const i=S.step,s=LS[i],last=i===LS.length-1;
+ return `<div class="wrap"><div class="lhead"><button class="btn ghost" data-go="home" style="min-height:44px;font-size:17px">Home</button><h2>How to play ${i+1}/${LS.length}</h2><span></span></div>
+ <div class="lcard"><div class="vis">${s.v()}</div><div style="display:grid;gap:12px"><h3>${s.h}</h3><div class="tx">${s.x}</div></div></div>
+ <div class="dots">${LS.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>
+ <div class="navb"><button class="btn ghost" data-l="-1" ${i?'':'disabled'}>Back</button>
+ ${last?'<button class="btn" data-go="quiz">Quiz time!</button>':'<button class="btn" data-l="1">Next</button>'}</div></div>`;
+}
+
+/* ===== 퀴즈 ===== */
+const QZ=[
+ {q:'How many things can you do on your turn?',o:['Just 1','2','As many as I want'],a:0,e:'Just one: take chips, reserve, or buy.'},
+ {q:'Only 3 strawberry chips in the bank. Can I take 2 strawberries?',v:()=>`<div class="row2">${chipH('s',44)}${chipH('s',44)}${chipH('s',44)}</div>`,o:['Yeah, sure','Nope'],a:1,e:'Two of the same only works if there are 4 or more.'},
+ {q:'I have 1 strawberry card. How many strawberry chips do I pay for this?',v:()=>`<div class="row2">${cardH(mk(1,'s',{c:1},0),'',false)}<span class="eq">→</span>${cardH(mk(2,'l',{s:3,b:1},1),'',false)}</div>`,o:['3','2','1'],a:1,e:'1 strawberry card = 1 strawberry off. 3 − 1 = 2!'},
+ {q:"What's honey for?",v:()=>chipH('h',60),o:["It's wild, counts as any flavor","It's worth 1 star","Nothing, really"],a:0,e:'Honey is wild! You grab one when you reserve.'},
+ {q:'I have cards worth 1 and 2 stars, plus one guest. My score?',v:()=>`<div class="row2">${cardH(mk(1,'a',{s:4},1),'',false)}${cardH(mk(2,'b',{l:5},2),'',false)}${face('panda').replace('<svg','<svg width="52" height="52"')}</div>`,o:['3','6','4'],a:1,e:'1 + 2 + 3 for the guest = 6!'},
+ {q:'I have 12 chips. Now what?',o:['Just keep them','Put 2 back in the bank','Toss a card'],a:1,e:'10 max! Put the extras back.'},
+ {q:'When does a guest come over?',v:()=>guestH(GUESTS[1],false),o:['When I pay chips','End of my turn, if my cards match','Whenever I want'],a:1,e:"Once your cards match, grab them at the end of your turn. Chips don't count."},
+ {q:'Someone hits 15 stars. Then what?',o:["Game's over right away",'We finish the round first'],a:1,e:'Finish the round so everyone gets the same number of turns.'}
+];
+function quizV(){
+ const q=S.q;
+ if(q.i>=QZ.length) return `<div class="wrap"><div class="lcard" style="grid-template-columns:1fr;text-align:center"><h3>That's it!</h3><div class="big">${q.score} / ${QZ.length}</div>
+  <div class="tx">${q.score===QZ.length?'Perfect! You\'re a real baker now.':q.score>=5?'Nice! You\'ll pick up the rest while playing.':'No worries. Maybe peek at the rules again?'}</div>
+  <div class="shbtn"><button class="btn ghost" data-go="learn">Rules again</button><button class="btn ghost" data-qreset>Try again</button><button class="btn" data-go="play">Let's play!</button></div></div></div>`;
+ const z=QZ[q.i],done=q.pick!=null;
+ return `<div class="wrap"><div class="lhead"><button class="btn ghost" data-go="home" style="min-height:44px;font-size:17px">Home</button><h2>Quiz ${q.i+1}/${QZ.length}</h2><span class="j">Score ${q.score}</span></div>
+ <div class="lcard">${z.v?`<div class="vis">${z.v()}</div>`:''}<div style="display:grid;gap:14px"><h3 style="font-size:26px;color:var(--ink)">${z.q}</h3>
+ <div class="qopts">${z.o.map((o,j)=>`<button class="qopt ${done&&j===z.a?'right':''} ${done&&j===q.pick&&j!==z.a?'wrong':''}" data-qa="${j}" ${done?'disabled':''}>${o}</button>`).join('')}</div>
+ ${done?`<div class="fb">${q.pick===z.a?'<b style="color:var(--ok)">Yep!</b> ':'<b style="color:#e11d48">Not quite.</b> '}${z.e}</div><button class="btn" data-qnext>${q.i===QZ.length-1?'See my score':'Next one'}</button>`:''}</div></div></div>`;
+}
+
+/* ===== 게임 화면 ===== */
+function plH(p,i){
+ const g=S.g,b=bonus(p),me=!p.cp,turn=g.turn===i&&!g.over;
+ const hold=ALL.map(c=>`<div class="hc">${c==='h'?`<span class="sq" style="background:transparent;color:var(--mut)">wild</span>`:`<span class="sq c-${c}" id="p${i}-b-${c}" title="${FN[c]} cards">${b[c]}</span>`}<span id="p${i}-${c}">${chipH(c,me?30:24,p.chips[c])}</span></div>`).join('');
+ const res=p.reserved.length?p.reserved.map(k=>cardH(k,me&&canBuy(p,k)&&!busy&&g.turn===0?'can':'')).join(''):'<span class="lb">nothing reserved</span>';
+ return `<div class="pl ${p.cp?'cp':''} ${turn?'turn':''}" style="--pc:${PC[i]}" id="p${i}">
+  <div class="plh"><span class="nm">${p.name}</span>${turn?`<span class="turnpill">turn</span>`:''}<span class="st" id="p${i}-star">★ ${score(p)}</span>
+  <small>${cardStars(p)} from cards + ${p.guests.length} guest${p.guests.length===1?'':'s'}×3 · chips ${total(p.chips)}/10${p.guests.length?' · '+p.guests.map(x=>x.n).join(', '):''}</small></div>
+  <div class="hold">${hold}</div>
+  <div class="res" id="p${i}-res"><span class="lb">reserved ${p.reserved.length}/3</span>${res}</div></div>`;
+}
+function gameV(){
+ const g=S.g,me=g.players[0],myTurn=g.turn===0&&!busy&&!g.over&&!g.dealing;
+ const cur=g.players[g.turn];
+ const market=[3,2,1].map(t=>`<div class="mrow"><div class="deck t${t}" id="deck-${t}">${TN[t]}<small>${t===1?'cheap':t===2?'mid':'pricey'}<br>${g.decks[t].length} left</small></div>
+  ${g.market[t].map((k,i)=>`<div id="slot-${t}-${i}" style="width:100%;display:grid;justify-items:center">${k?cardH(k,[myTurn&&canBuy(me,k)?'can':'',g.fresh===k.id?'new':'',(g.focus===k.id||hintId===k.id)?'focus':''].join(' ')):cardH(null)}</div>`).join('')}</div>`).join('');
+ const bank=ALL.map(c=>{const n=sel.filter(x=>x===c).length,cnt=g.shown.bank?g.bank[c]:0;return `<button class="bk ${n?'sel':''} ${cnt?'':'empty'}" data-bank="${c}" id="bank-${c}" aria-label="${FN[c]} chips: ${cnt}">${chipH(c,46)}<span class="cnt">${cnt}</span><span class="nm">${FN[c]}</span>${n?`<span class="pk">+${n}</span>`:''}</button>`}).join('');
+ let act='';
+ if(g.over) act=`<div class="pick">Game over!</div><button class="btn" data-results>Who won?</button>`;
+ else if(tapWait) act=`<div class="pick">See what ${cur.name} did?</div><button class="btn" data-cont>Got it ▶</button>`;
+ else if(g.dealing) act=`<div class="pick">Setting up…</div><button class="btn ghost" data-skip>Skip</button>`;
+ else if(!myTurn) act=`<div class="pick">${cur.name} is thinking…</div>`;
+ else act=`<div class="pick">${sel.length?'Taking: '+sel.map(c=>chipH(c,34)).join(''):'Tap chips or a card'}</div>
+  ${sel.length?'<button class="btn ghost" data-clear>Undo</button>':`<button class="btn ghost" data-hint>Any tips?</button>`}<button class="btn" data-take ${validSel()?'':'disabled'}>Take 'em</button>`;
+ const tip=myTurn&&S.set.coach&&!g.news.includes('class="whyh"')?coachTip():'';
+ return `<div class="game"><div class="gbar"><button data-menu>Menu</button><div class="ttl">Round ${g.round}${g.final?' · last round!':''} · <span class="turnpill" style="--pc:${PC[g.turn]}">${g.over?'game over':cur.cp?cur.name+"'s turn":'your turn'}</span></div><button data-go="learn">Rules</button></div>
+ <div class="gmain ${myTurn?'mine':''}">
+  <div class="lcol">
+   <div class="box o-guests"><h4>Guests (★3 each)</h4><div class="guests">${g.shown.guests?g.guests.map(x=>guestH(x)).join('')||'<span class="lb">All the guests are taken</span>':''}</div></div>
+   <div class="market o-market">${market}</div>
+   <div class="bank o-bank">${bank}</div>
+  </div>
+  <div class="rcol">
+   ${g.n>1?`<div class="opps o-opps">${g.players.slice(1).map((p,i)=>plH(p,i+1)).join('')}</div>`:''}
+   <div class="news o-news">${face('rabbit')}<div><div class="msg" aria-live="polite">${g.news}</div>${tip?`<div class="tip">${tip}</div>`:''}</div></div>
+   <div class="actbar o-act">${act}</div>
+   <div class="o-me">${plH(me,0)}</div>
+   <details class="log o-log"><summary>What's happened so far (${g.log.length})</summary><ol reversed>${g.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ol></details>
+  </div>
+ </div></div>`;
+}
+function coachTip(){
+ const g=S.g,me=g.players[0];
+ const pool=[...[1,2,3].flatMap(t=>g.market[t].filter(Boolean)),...me.reserved];
+ if(pool.some(k=>canBuy(me,k)))return '<b>CP1</b>: “Ooh, you can buy something. See the glowing ones?”';
+ if(total(me.chips)>=8)return '<b>CP1</b>: “That\'s a lot of chips. Maybe reserve something?”';
+ if(g.round<=2)return '<b>CP1</b>: “Your turn! Three different chips is a solid start.”';
+ return '<b>CP1</b>: “Your turn! What are you going for?”';
+}
+function validSel(){
+ const g=S.g;if(!sel.length)return false;
+ if(sel.length===2&&sel[0]===sel[1])return true;
+ const avail=F.filter(c=>g.bank[c]>0).length;
+ return new Set(sel).size===sel.length&&sel.length===Math.min(3,avail);
+}
+function render(){
+ const sy=document.querySelector('.gmain')?.scrollTop;
+ app.innerHTML=S.screen==='learn'?learnV():S.screen==='quiz'?quizV():S.screen==='game'&&S.g?gameV():homeV();
+ if(sy!=null&&document.querySelector('.gmain'))document.querySelector('.gmain').scrollTop=sy;
+ if(S.g)S.g.fresh=null;
+ save();
+}
+function say(html){const g=S.g;g.news=html;g.log.push(html);if(g.log.length>80)g.log.shift()}
+const chipsTxt=cs=>cs.map(c=>chipH(c,22)).join('');
+
+/* ===== 행동 (사람·컴퓨터 공통) ===== */
+function locate(id){
+ const g=S.g;
+ for(const t of [1,2,3]){const i=g.market[t].findIndex(k=>k&&k.id===id);if(i>=0)return {k:g.market[t][i],t,i}}
+ for(const [pi,p] of g.players.entries()){const i=p.reserved.findIndex(k=>k.id===id);if(i>=0)return {k:p.reserved[i],pi,ri:i}}
+ return null;
+}
+function refill(t,i){const g=S.g,k=g.decks[t].pop()||null;g.market[t][i]=k;if(k)g.fresh=k.id;return k}
+async function doTake(pi,cs){
+ const g=S.g,p=g.players[pi];
+ await flyMany(cs.map(c=>()=>fly($('bank-'+c),$(`p${pi}-${c}`),chipH(c,34))));
+ cs.forEach(c=>{g.bank[c]--;p.chips[c]++});
+ const two=cs.length===2&&cs[0]===cs[1];
+ say(`<b>${subj(p)}</b> ${vb(p,'takes','take')} ${two?'2 of the same':cs.length===3?'3 different':cs.length+' chip'+(cs.length>1?'s':'')} ${chipsTxt(cs)}`);
+ render();
+}
+async function doBuy(pi,id){
+ const g=S.g,p=g.players[pi],L=locate(id);if(!L)return;
+ const k=L.k,{pay}=payPlan(p,k),b=bonus(p);
+ g.focus=id;render();await sleep(500);
+ const list=[];ALL.forEach(c=>{for(let j=0;j<pay[c];j++)list.push(()=>fly($(`p${pi}-${c}`),$('bank-'+c),chipH(c,34)))});
+ await flyMany(list);
+ ALL.forEach(c=>{p.chips[c]-=pay[c];g.bank[c]+=pay[c]});
+ render();
+ await fly($('card-'+id),$(`p${pi}-b-${k.b}`),cardH(k,'',false),750);
+ g.focus=null;
+ if(L.pi!=null)p.reserved.splice(L.ri,1);else refill(L.t,L.i);
+ p.cards.push(k);
+ const disc=F.filter(c=>k.cost[c]&&b[c]).map(c=>`${FN[c]} ${Math.min(b[c],k.cost[c])}`).join(', ');
+ const paid=ALL.flatMap(c=>Array(pay[c]).fill(c));
+ say(`<b>${subj(p)}</b> ${vb(p,'buys','buy')} the ${cname(k)}! ${paid.length?'Paid '+chipsTxt(paid):'Free!'}${disc?` (bonus: ${disc})`:''}${k.p?` +${k.p}★`:''}`);
+ render();
+}
+async function doReserve(pi,id){
+ const g=S.g,p=g.players[pi],L=locate(id);if(!L||L.pi!=null)return;
+ const k=L.k;g.focus=id;render();await sleep(450);
+ await fly($('card-'+id),$(`p${pi}-res`),cardH(k,'',false),700);
+ g.focus=null;refill(L.t,L.i);p.reserved.push(k);
+ let gold=false;if(g.bank.h>0){render();await fly($('bank-h'),$(`p${pi}-h`),chipH('h',34));g.bank.h--;p.chips.h++;gold=true}
+ say(`<b>${subj(p)}</b> ${vb(p,'reserves','reserve')} the ${cname(k)}${gold?` and ${vb(p,'grabs','grab')} a honey `+chipH('h',22):''}`);
+ render();
+}
+
+/* ===== 컴퓨터 생각 ===== */
+function plan(pi){
+ const g=S.g,p=g.players[pi],b=bonus(p),tot=total(p.chips);
+ const pool=[...[1,2,3].flatMap(t=>g.market[t].filter(Boolean)),...p.reserved];
+ const gh=c=>g.guests.reduce((s,x)=>s+((x.req[c]||0)>b[c]?1:0),0);
+ const val=k=>k.p*3+gh(k.b)*1.2+(b[k.b]<2?.6:0)+Math.random()*.4;
+ const buys=pool.filter(k=>canBuy(p,k)).map(k=>({k,v:val(k)+(score(p)+k.p>=GOAL?50:0)})).sort((x,y)=>y.v-x.v);
+ if(buys.length&&(buys[0].k.p>0||g.round<12||tot>=7))return {type:'buy',id:buys[0].k.id,k:buys[0].k};
+ const miss=k=>{const r={};let s=0;for(const c of F){const m=Math.max(0,(k.cost[c]||0)-b[c]-p.chips[c]);r[c]=m;s+=m}return {r,s:Math.max(0,s-p.chips.h)}};
+ const ts=pool.map(k=>{const m=miss(k);return {k,m,v:(val(k)+1)/(m.s+1)**1.3+(p.reserved.includes(k)?.3:0)}}).sort((x,y)=>y.v-x.v);
+ const tg=ts[0];
+ if(tg){
+  const r=tg.m.r,cs=F.filter(c=>r[c]>0&&g.bank[c]>0).sort((x,y)=>r[y]-r[x]);
+  if(tot>=9&&p.reserved.length<3&&!p.reserved.includes(tg.k))return {type:'reserve',id:tg.k.id,k:tg.k};
+  if(cs.length===1&&r[cs[0]]>=2&&g.bank[cs[0]]>=4)return {type:'take',colors:[cs[0],cs[0]],k:tg.k};
+  let pick=cs.slice(0,3);
+  if(pick.length<3)pick=pick.concat(F.filter(c=>!pick.includes(c)&&g.bank[c]>0).sort((x,y)=>g.bank[y]-g.bank[x]).slice(0,3-pick.length));
+  if(pick.length)return {type:'take',colors:pick,k:tg.k};
+  if(p.reserved.length<3&&!p.reserved.includes(tg.k))return {type:'reserve',id:tg.k.id,k:tg.k};
+ }
+ return {type:'pass'};
+}
+async function cpTurn(pi){
+ const g=S.g,p=g.players[pi],pl=plan(pi);
+ if(pl.type==='take'){
+  g.news=`<b>${p.name}</b>: “I want that ${cname(pl.k)}. Gotta grab some chips.”`;sel=pl.colors.slice();render();await sleep(1100);sel=[];
+  await doTake(pi,pl.colors);
+ }else if(pl.type==='buy'){
+  g.news=`<b>${p.name}</b>: “Ooh, I can get the ${cname(pl.k)}!”`;render();await sleep(800);
+  await doBuy(pi,pl.id);
+ }else if(pl.type==='reserve'){
+  g.news=`<b>${p.name}</b>: “I'm reserving the ${cname(pl.k)}. Hands off!”`;render();await sleep(800);
+  await doReserve(pi,pl.id);
+ }else{say(`<b>${p.name}</b>: “Nothing good for me. I'll pass.”`);render()}
+}
+
+/* ===== 차례 진행 ===== */
+async function nextTurn(){
+ const g=S.g;if(!g||g.over||S.screen!=='game'||busy&&g.players[g.turn].cp===false)return;
+ const p=g.players[g.turn];
+ if(!p.cp){busy=false;render();return}
+ busy=true;render();
+ await sleep(700);if(S.g!==g||S.screen!=='game'){busy=false;return}
+ await cpTurn(g.turn);
+ if(S.set.step&&!g.over){await new Promise(r=>{tapWait=r;render()});tapWait=null}
+ await endTurn();
+}
+async function endTurn(){
+ const g=S.g,pi=g.turn,p=g.players[pi];busy=true;
+ if(total(p.chips)>MAXCHIP){
+  if(p.cp){const back=[];while(total(p.chips)>MAXCHIP){const c=ALL.filter(c=>p.chips[c]>0).sort((x,y)=>(x==='h')-(y==='h')||p.chips[y]-p.chips[x])[0];p.chips[c]--;g.bank[c]++;back.push(c)}
+   say(`<b>${p.name}</b>: “Too many chips. Putting ${chipsTxt(back)} back.”`);render();await sleep(700)}
+  else await humanDiscard();
+ }
+ const b=bonus(p),ok=g.guests.filter(x=>F.every(c=>(x.req[c]||0)<=b[c]));
+ if(ok.length){
+  const gu=p.cp?ok[0]:await pickGuest(ok);
+  await fly($('guest-'+gu.id),$(`p${pi}-star`),guestH(gu,false),900);
+  g.guests.splice(g.guests.indexOf(gu),1);p.guests.push(gu);
+  say(`${p.cp?'<b>'+p.name+'</b> gets':'<b>You</b> get'} a visit from the <b>${gu.n}</b>! +3★<br><small>${gwhy(gu,p)}</small>`);render();await sleep(900)}
+ if(score(p)>=GOAL&&!g.final){g.final=true;say(`<b>${p.cp?p.name+'</b> hits':'You</b> hit'} ${score(p)} stars! Last round, everybody!`);render();await sleep(1000)}
+ g.turn=(g.turn+1)%g.n;
+ if(g.turn===0){if(g.final){g.over=true;busy=false;render();showResults();return}g.round++}
+ const nx=g.players[g.turn];
+ if(!nx.cp){say(g.news+`<br><span style="color:var(--acc2)">${p.cp?'<b>'+p.name+'</b>: “Your turn!”':'Your turn!'}</span>`);g.log.pop()}
+ busy=false;render();
+ if(nx.cp)nextTurn();
+}
+const gwhy=(gu,p)=>`${p&&p.cp?p.name+' has':"You've got"} ${F.filter(c=>gu.req[c]).map(c=>gu.req[c]+' '+fn(c)).join(', ')} cards. That's what the ${gu.n} wanted!`;
+function pickGuest(ok){
+ return new Promise(res=>{
+  const o=overlay(`<h3>A guest wants to come over!</h3><p>${ok.length>1?ok.length+' guests are in, but you only get <b>one</b>. Pick!':'Tap them to bring them over.'} (Doesn't cost an action.)</p>
+   <div class="gpick">${ok.map((gu,i)=>`<button data-gp="${i}">${guestH(gu,false)}<span class="gwhy">${gwhy(gu)}</span></button>`).join('')}</div>`);
+  o.dataset.lock=1;
+  o.querySelectorAll('[data-gp]').forEach(bt=>bt.onclick=()=>{closeOv();res(ok[+bt.dataset.gp])});
+ });
+}
+function humanDiscard(){
+ return new Promise(res=>{
+  const g=S.g,p=g.players[0];
+  const draw=()=>{const over=total(p.chips)-MAXCHIP;
+   const o=overlay(`<h3>Too many chips!</h3><p>10 max. Tap <b>${over}</b> to put back.</p>
+    <div class="discard">${ALL.filter(c=>p.chips[c]).map(c=>`<button data-dc="${c}">${chipH(c,48,p.chips[c])}${FN[c]}</button>`).join('')}</div>`);
+   o.dataset.lock=1;
+   o.querySelectorAll('[data-dc]').forEach(bt=>bt.onclick=()=>{const c=bt.dataset.dc;p.chips[c]--;g.bank[c]++;
+    if(total(p.chips)<=MAXCHIP){closeOv();say(`<b>You</b> put some chips back (${total(p.chips)} now)`);render();res()}else draw()});
+  };draw();
+ });
+}
+function showResults(){
+ const g=S.g,rank=g.players.map((p,i)=>({p,i,s:score(p)})).sort((a,b)=>b.s-a.s||a.p.cards.length-b.p.cards.length);
+ const w=rank[0];
+ const o=overlay(`<h3>${w.p.cp?w.p.name+' wins!':'You win!'}</h3>
+  <p>${w.p.cp?'So close! Run it back?':'GG! Nice baking.'}</p>
+  <table class="score"><thead><tr><th>Name</th><th>Card ★</th><th>Guests</th><th>Total</th><th>Cards</th></tr></thead>
+  <tbody>${rank.map((r,j)=>`<tr class="${j===0?'win':''}"><td>${j+1}. ${r.p.name}</td><td>${cardStars(r.p)}</td><td>${r.p.guests.length}×3=${r.p.guests.length*3}</td><td><b>★${r.s}</b></td><td>${r.p.cards.length}</td></tr>`).join('')}</tbody></table>
+  <p style="font-size:15px;color:var(--mut)">Total = card stars + 3 per guest. Tied? Fewer cards wins.</p>
+  <div class="shbtn"><button class="btn ghost" data-go="home">Home</button><button class="btn" data-go="play">Play again</button></div>`);
+ bindOv(o);
+}
+
+/* ===== 카드 자세히 보기 ===== */
+function cardSheet(id){
+ const g=S.g,me=g.players[0],L=locate(id);if(!L)return;
+ const k=L.k,b=bonus(me),{pay,short}=payPlan(me,k),mine=L.pi===0,other=L.pi!=null&&L.pi!==0;
+ const lines=F.filter(c=>k.cost[c]).map(c=>{const need=Math.max(0,k.cost[c]-b[c]),lack=need-pay[c];
+  return `<div class="ln">${chipH(c,24)}<b>${FN[c]}</b> ${k.cost[c]}${b[c]?` − bonus ${Math.min(b[c],k.cost[c])}`:''} = <b>${need}</b> → ${lack<=0?`<span class="ok">covered</span>`:`you have ${pay[c]}, <span class="${short>0?'no':'ok'}">short ${lack}</span>`}</div>`}).join('');
+ const can=g.turn===0&&!busy&&!g.over&&!other;
+ const o=overlay(`<h3>${cname(k)}</h3><div class="shbody">${cardH(k,'',false)}<div class="calc">
+  <div class="ln">Worth <b style="color:#e0315f">★${k.p}</b> · gives a <b>${fn(k.b)}</b> bonus</div>${lines}
+  ${pay.h?`<div class="ln">${chipH('h',24)} honey covers ${pay.h}</div>`:''}</div></div>
+  <div class="verdict">${other?'Someone else reserved this one.':short<=0?'<span style="color:var(--ok)">You can buy it!</span>':`You're <span style="color:#e11d48">${short} chip${short>1?'s':''}</span> short.`}</div>
+  <div class="shbtn"><button class="btn ghost" data-close>Close</button>
+  ${!mine&&!other?`<button class="btn ghost" data-res="${k.id}" ${can&&me.reserved.length<3?'':'disabled'}>Reserve${g.bank.h?' + honey':''}</button>`:''}
+  ${!other?`<button class="btn" data-buy="${k.id}" ${can&&short<=0?'':'disabled'}>Buy</button>`:''}</div>
+  ${!can&&!other&&!g.over?'<p style="font-size:15px;color:var(--mut)">Wait for your turn to buy.</p>':''}`);
+ bindOv(o);
+}
+function bindOv(o){
+ o.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeOv);
+ o.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{closeOv();go(b.dataset.go)});
+ o.querySelector('[data-buy]')?.addEventListener('click',async e=>{const id=e.currentTarget.dataset.buy;closeOv();hintId=null;sel=[];busy=true;await doBuy(0,id);await endTurn()});
+ o.querySelector('[data-res]')?.addEventListener('click',async e=>{const id=e.currentTarget.dataset.res;closeOv();hintId=null;sel=[];busy=true;await doReserve(0,id);await endTurn()});
+}
+function menuSheet(){
+ const sp=S.set.speed;
+ const o=overlay(`<h3>Menu</h3><div class="mlist">
+  <div class="seg speed"><button data-sp="slow" aria-pressed="${sp==='slow'}">Chill</button><button data-sp="normal" aria-pressed="${sp==='normal'}">Normal</button><button data-sp="fast" aria-pressed="${sp==='fast'}">Fast</button></div>
+  <label class="tog" for="m-coach"><span>Table talk from friends</span><input type="checkbox" id="m-coach" ${S.set.coach?'checked':''}></label>
+  <label class="tog" for="m-step"><span>Pause after each CP turn</span><input type="checkbox" id="m-step" ${S.set.step?'checked':''}></label>
+  <button class="btn ghost" data-go="learn">Rules again</button><button class="btn ghost" data-go="play">New game</button>
+  <button class="btn ghost" data-go="home">Home</button><button class="btn" data-close>Back to the game</button></div>`);
+ o.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{S.set.speed=b.dataset.sp;o.querySelectorAll('[data-sp]').forEach(x=>x.setAttribute('aria-pressed',x===b));save()});
+ $('m-coach').onchange=e=>{S.set.coach=e.target.checked;render()};
+ $('m-step').onchange=e=>{S.set.step=e.target.checked;save()};
+ bindOv(o);
+}
+
+/* ===== 게임 시작 (준비 과정 보여주기) ===== */
+async function deal(){
+ const g=S.g;busy=true;
+ say('Okay, setting up! With '+g.n+' players the bank gets '+(g.n===2?4:5)+' of each flavor, plus 5 honey.');render();await sleep(600);
+ g.shown.bank=true;render();await sleep(1100);
+ say('Shuffling… 4 cards in each row.');render();
+ for(const t of [3,2,1])for(let i=0;i<4;i++){const k=g.decks[t].pop();await fly($('deck-'+t),$(`slot-${t}-${i}`),cardH(k,'',false),380);g.market[t][i]=k;g.fresh=k.id;render()}
+ await sleep(400);
+ say(`And ${g.n+1} guests. (That's players + 1.)`);g.shown.guests=true;render();await sleep(1200);
+ g.dealing=false;skipping=false;busy=false;
+ say('All set! <b>You</b> go first.');render();
+}
+function finishDealNow(){const g=S.g;for(const t of [1,2,3])for(let i=0;i<4;i++)if(!g.market[t][i])g.market[t][i]=g.decks[t].pop();g.shown={bank:true,guests:true};g.dealing=false;busy=false}
+
+function go(where){
+ closeOv();hintId=null;sel=[];
+ if(where==='play'){S.g=newGame(S.set.n);S.screen='game';busy=false;tapWait=null;render();deal();return}
+ if(where==='resume'){S.screen='game';render();resume();return}
+ if(where==='learn'){S.screen='learn';S.step=0}
+ else if(where==='quiz'){S.screen='quiz';if(S.q.i>=QZ.length)S.q={i:0,score:0,pick:null}}
+ else S.screen=where;
+ render();window.scrollTo(0,0);
+}
+function resume(){const g=S.g;if(!g||g.over)return;if(g.dealing){finishDealNow();render()}busy=false;tapWait=null;if(g.players[g.turn].cp)nextTurn();else render()}
+
+/* ===== 입력 ===== */
+function tapBank(c){
+ const g=S.g;
+ if(c==='h')return toast('Honey only comes with a reserve.');
+ const n=sel.filter(x=>x===c).length;
+ if(n===2){sel=[];}
+ else if(n===1){
+  if(sel.length===1){if(g.bank[c]>=4)sel=[c,c];else{toast(`Two of the same needs 4+ in the bank. (Only ${g.bank[c]} left)`);sel=[]}}
+  else sel=sel.filter(x=>x!==c);
+ }else{
+  if(!g.bank[c])return toast(`Out of ${fn(c)} chips.`);
+  if(sel.length===2&&sel[0]===sel[1])return toast("You're taking 2 of the same, so that's it.");
+  if(sel.length>=3)return toast('3 chips max.');
+  sel.push(c);
+ }
+ hintId=null;render();
+}
+async function takeSel(){
+ if(!validSel())return;const cs=sel.slice();sel=[];busy=true;
+ await doTake(0,cs);await endTurn();
+}
+function hint(){
+ const g=S.g,me=g.players[0],b=bonus(me),pl=plan(0),k=pl.k,why=[];
+ const lack=c=>Math.max(0,(k.cost[c]||0)-b[c]-me.chips[c]);
+ const addCard=()=>{
+  why.push(k.p?`It's worth <b>${k.p} star${k.p>1?'s':''}</b>.`:`No stars, but you'd get a <b>${fn(k.b)}</b> bonus forever. Every ${fn(k.b)} price drops by one.`);
+  const gs=g.guests.filter(x=>(x.req[k.b]||0)>b[k.b]).map(x=>'the '+x.n);
+  if(gs.length){const t=gs.length>1?gs.slice(0,-1).join(', ')+' and '+gs.at(-1):gs[0];why.push(`${t[0].toUpperCase()+t.slice(1)} ${gs.length>1?'all want':'wants'} ${fn(k.b)} cards. Land a guest and that's +3!`)}
+ };
+ let head;
+ if(pl.type==='buy'){
+  hintId=pl.id;head=`“Ooh, buy the <b>${cname(k)}</b>. It's the glowing one.”`;
+  const {pay}=payPlan(me,k),paid=ALL.flatMap(c=>Array(pay[c]).fill(c));
+  why.push(`You can afford it right now. ${paid.length?"You'd pay "+chipsTxt(paid):"It's free with your bonuses!"}`);
+  const disc=F.filter(c=>k.cost[c]&&b[c]);
+  if(disc.length)why.push(`Your bonuses knock off ${disc.map(c=>Math.min(b[c],k.cost[c])+' '+fn(c)).join(', ')}.`);
+  addCard();
+  why.push("Out of what you can buy, it's the best deal: stars, bonus and guests.");
+  if(score(me)+k.p>=GOAL)why.push("That gets you to 15. Game point!");
+ }else if(pl.type==='take'){
+  sel=pl.colors.slice();head=`“I'd grab ${chipsTxt(pl.colors)}. Hit <b>Take 'em</b>.”`;
+  const miss=F.filter(c=>lack(c)>0),left=Math.max(0,miss.reduce((s,c)=>s+lack(c),0)-me.chips.h);
+  why.push(`Go for the <b>${cname(k)}</b>. You still need ${miss.map(c=>lack(c)+' '+fn(c)).join(', ')}.${me.chips.h?' Your honey covers some of that.':''}`);
+  why.push(`For what it gives you, it's the closest one. ${left} more chip${left===1?'':'s'} and it's yours.`);
+  if(pl.colors.length===2&&pl.colors[0]===pl.colors[1])why.push(`You need 2+ ${fn(pl.colors[0])}, and the bank has 4+, so double up.`);
+  else{const extra=pl.colors.filter(c=>!lack(c));if(extra.length)why.push(`You don't need ${extra.map(fn).join(' or ')} yet, but always take the full 3.`)}
+  addCard();
+  why.push(`That puts you at ${total(me.chips)+pl.colors.length} chips. (10 max)`);
+ }else if(pl.type==='reserve'){
+  hintId=pl.id;head=`“Reserve the <b>${cname(k)}</b>. Tap it, then Reserve.”`;
+  why.push(`You've already got ${total(me.chips)} chips. Take more and you'll have to put some back.`);
+  if(g.bank.h)why.push("Plus you grab a <b>honey</b>. It's wild!");
+  why.push('Nobody can steal it, and you can buy it later.');
+  addCard();
+ }else{head='“Maybe just reserve something?”';why.push("The bank's pretty empty.")}
+ S.g.news=`<b>Sam</b> (watching): ${head}<div class="whyh">Why?</div><ul class="why">${why.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+ render();
+}
+app.addEventListener('click',e=>{
+ const t=e.target.closest('button,[data-id]');if(!t)return;const d=t.dataset;
+ if(d.go)return go(d.go);
+ if(d.n){S.set.n=+d.n;return render()}
+ if(d.sp){S.set.speed=d.sp;return render()}
+ if(d.l){S.step=Math.max(0,Math.min(LS.length-1,S.step+ +d.l));render();return window.scrollTo(0,0)}
+ if(d.qa!=null){const q=S.q;if(q.pick!=null)return;q.pick=+d.qa;if(q.pick===QZ[q.i].a)q.score++;return render()}
+ if('qnext' in d){S.q.i++;S.q.pick=null;render();return window.scrollTo(0,0)}
+ if('qreset' in d){S.q={i:0,score:0,pick:null};return render()}
+ if(S.screen!=='game'||!S.g)return;
+ if('menu' in d)return menuSheet();
+ if('results' in d)return showResults();
+ if('cont' in d){tapWait&&tapWait();return}
+ if('skip' in d){skipping=true;return}
+ if(d.id)return cardSheet(d.id);
+ const g=S.g,mine=g.turn===0&&!busy&&!g.over&&!g.dealing;
+ if(d.bank){if(!mine)return toast("Hang on, it's not your turn yet!");return tapBank(d.bank)}
+ if('clear' in d){sel=[];return render()}
+ if('take' in d&&mine)return takeSel();
+ if('hint' in d&&mine)return hint();
+});
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset?.id){e.preventDefault();cardSheet(e.target.dataset.id)}});
+app.addEventListener('change',e=>{if(e.target.id==='o-coach')S.set.coach=e.target.checked;if(e.target.id==='o-step')S.set.step=e.target.checked;save()});
+
+/* ===== 시작 ===== */
+function start(data){
+ let s=data&&data.screen?data:null;
+ if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ S=Object.assign(def(),s||{});S.set=Object.assign(def().set,S.set||{});
+ window.claude?.hot?.snapshot?.(()=>S);
+ render();
+ if(S.screen==='game'&&S.g)resume();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#dc6b89">
-<title>Sweet Workshop board game</title>
-<meta name="claude:search" content="Sweet Workshop is a practice page for the tabletop game Splendor in casual English. Take gem tokens, purchase development cards for bonuses and prestige points, reserve cards with gold, get visits from nobles and reach 15 points. Rules, scoring and vocabulary follow the real game so kids can learn it before playing at the table. A picture walkthrough and quiz come first, then a game with computer friends CP1 and CP2 and tips from a watching friend. Cards are drawn as sweets on a soft pink table, built for iPhone and iPad.">
+<title>Gem Workshop board game</title>
+<meta name="claude:search" content="Gem Workshop is a practice page for the tabletop game Splendor in casual English. Take gem tokens, purchase development cards for bonuses and prestige points, reserve cards with gold, get visits from nobles and reach 15 points. Rules, scoring and vocabulary follow the real game so kids can learn it before playing at the table. A picture walkthrough and quiz come first, then a game with computer friends CP1 and CP2 and tips from a watching friend. Each gem has its own color and cut in original drawings, built for iPhone and iPad.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
@@ -37,13 +37,12 @@ background:radial-gradient(circle,var(--c) 56%,rgba(255,255,255,.9) 57% 62%,tran
 .chip.c-l{--e:#9a9a9a;color:#333;text-shadow:none}
 .cc{width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font:13px/20px Fredoka,sans-serif;text-align:center;flex:none}
 .cc.c-l,.sq.c-l{color:#333;box-shadow:inset 0 0 0 1.5px #a9a9a9}
-.gem{width:22px;height:20px;color:var(--c)}
+.gem{width:23px;height:23px}.cg{width:58%;height:58%;display:block}.bk .nm{white-space:nowrap}
 
 /* cards */
 .card{--c:#999;position:relative;width:100%;max-width:118px;aspect-ratio:5/7;border-radius:10px;background:#fffaf1;color:#3a1626;border:3px solid var(--tc,#999);
 box-shadow:0 3px 0 rgba(0,0,0,.14);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:3px 4px 4px;transition:transform .2s,box-shadow .2s}
 .card.t1{--tc:var(--t1);background:#effaf1}.card.t2{--tc:var(--t2);background:#fff7dc}.card.t3{--tc:var(--t3);background:#ecf3ff}
-.card.b-l .art{color:#d8c9a8}
 .card.empty{border:2px dashed var(--line);background:transparent;box-shadow:none}
 .ctop{display:flex;justify-content:space-between;align-items:center;height:22px}
 .pts{font:18px/1 Fredoka,sans-serif;color:#e0315f}
@@ -170,10 +169,12 @@ box-shadow:3px 3px 0 rgba(0,0,0,.15),6px 6px 0 rgba(0,0,0,.08)}
 .res .card{width:58px}
 .pl.cp .res .card{width:40px;border-width:2px}
 .pl.cp .res .card .art,.pl.cp .res .card .cost{display:none}
+@media(max-width:480px){.bk .nm{font-size:12px}.market .card.many .art svg,.res .card.many .art svg,.vis .card.many .art svg{display:none}}
+.sq.c-c,.cc.c-c{box-shadow:inset 0 0 0 1.5px #77777f}
 .pl.cp .res .card{aspect-ratio:auto;height:34px;grid-template-rows:auto}
 .res .lb{font-size:13px;color:var(--mut)}
 .news{background:var(--panel);border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 var(--line);display:flex;gap:10px;align-items:center;min-height:64px}
-.news svg{width:44px;height:44px;flex:none}
+.news>svg{width:44px;height:44px;flex:none}
 .news .msg{font:17px/1.35 Fredoka,sans-serif}
 .news .msg .chip{--s:22px;font-size:12px;vertical-align:middle;margin:0 1px}
 .gpick{display:grid;gap:10px;margin-top:10px}.gpick button{display:grid;gap:6px;justify-items:start;text-align:left;background:var(--panel2);border:3px solid var(--acc);border-radius:16px;padding:10px;min-height:44px}
@@ -223,7 +224,7 @@ table.score tr.win td{background:#fff3b0;color:#3a1626}
 </style>
 </head>
 <body>
-<div id="app"><div class="wrap"><h1 style="color:#d81b60">Sweet Workshop</h1><p>Loading…</p></div></div>
+<div id="app"><div class="wrap"><h1 style="color:#d81b60">Gem Workshop</h1><p>Loading…</p></div></div>
 <script>
 {
 /* ===== 기본 데이터 ===== */
@@ -233,7 +234,7 @@ const fn=c=>FN[c].toLowerCase();
 const FL={s:'R',b:'S',l:'D',a:'E',c:'O',h:'G'};
 const TN={1:'Level 1',2:'Level 2',3:'Level 3'};
 const pts=n=>n+' point'+(n===1?'':'s');
-const GOAL=15, MAXCHIP=10, KEY='sweet-workshop-v2';
+const GOAL=15, MAXCHIP=10, KEY='gem-workshop-v1';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 카드 가격 패턴: {상대위치:개수}, 별 — 0번은 카드 자기 맛 */
 const PAT={
@@ -241,44 +242,50 @@ const PAT={
  2:[[{1:3,2:2,3:2},1],[{0:2,2:3,4:3},1],[{1:4,2:2,4:1},2],[{3:5,4:3},2],[{2:5},2],[{0:6},3]],
  3:[[{1:3,2:3,3:5,4:3},3],[{2:7},4],[{0:3,2:6,3:3},4],[{0:3,2:7},5]]};
 const GUESTS=[
- {id:'g1',a:'rabbit',n:'bunny',req:{l:3,b:3,a:3}},{id:'g2',a:'bear',n:'bear',req:{c:4,l:4}},
- {id:'g3',a:'cat',n:'kitty',req:{b:3,a:3,s:3}},{id:'g4',a:'fox',n:'fox',req:{s:4,c:4}},
- {id:'g5',a:'panda',n:'panda',req:{a:4,b:4}},{id:'g6',a:'mouse',n:'mouse',req:{a:3,s:3,c:3}},
- {id:'g7',a:'penguin',n:'penguin',req:{b:4,l:4}},{id:'g8',a:'dog',n:'puppy',req:{s:3,c:3,l:3}},
- {id:'g9',a:'pig',n:'piggy',req:{s:4,a:4}},{id:'g10',a:'koala',n:'koala',req:{c:3,l:3,b:3}}];
+ {id:'g1',a:'queen',n:'queen',req:{l:3,b:3,a:3}},{id:'g2',a:'king',n:'king',req:{c:4,l:4}},
+ {id:'g3',a:'princess',n:'princess',req:{b:3,a:3,s:3}},{id:'g4',a:'prince',n:'prince',req:{s:4,c:4}},
+ {id:'g5',a:'duchess',n:'duchess',req:{a:4,b:4}},{id:'g6',a:'duke',n:'duke',req:{a:3,s:3,c:3}},
+ {id:'g7',a:'countess',n:'countess',req:{b:4,l:4}},{id:'g8',a:'count',n:'count',req:{s:3,c:3,l:3}},
+ {id:'g9',a:'baroness',n:'baroness',req:{s:4,a:4}},{id:'g10',a:'baron',n:'baron',req:{c:3,l:3,b:3}}];
 const PC=['var(--acc)','var(--cp1)','var(--cp2)'];
 
 /* ===== 그림 ===== */
+/* 보석마다 색과 컷 모양이 달라요: 루비=타원, 사파이어=육각, 다이아몬드=브릴리언트, 에메랄드=사각, 오닉스=물방울 */
+const CUT={
+ s:['M7 2h10l5 6v8l-5 6H7l-5-6V8z','M8.5 7h7l2.5 3v4l-2.5 3h-7L6 14v-4zM7 2l1.5 5M17 2l-1.5 5M22 8l-4 2M22 16l-4-2M17 22l-1.5-5M7 22l1.5-5M2 16l4-2M2 8l4 2'],
+ b:['M12 1l9.5 5.5v11L12 23l-9.5-5.5v-11z','M12 6l5 3v6l-5 3-5-3V9zM12 1v5M21.5 6.5L17 9M21.5 17.5L17 15M12 23v-5M2.500 17.500L7 15M2.500 6.500L7 9'],
+ l:['M6 3h12l5 6-11 13L1 9z','M1 9h22M6 3l2.500 6L12 22l3.500-13L18 3M8.500 9L12 3l3.500 6'],
+ a:['M6 1h12l3 3v16l-3 3H6l-3-3V4z','M8.500 6h7v12h-7zM6 1l2.500 5M18 1l-2.500 5M18 23l-2.500-5M6 23l2.500-5'],
+ c:['M12 1c5 6 8 9.500 8 14a8 8 0 01-16 0c0-4.500 3-8 8-14z','M12 7c2.500 3 4 5 4 8a4 4 0 01-8 0c0-3 1.500-5 4-8zM12 1v6M20 15h-4M4 15h4M12 23v-4'],
+ h:['M12 1.500l3.200 6.700 7.300 1-5.300 5.100 1.300 7.300L12 18l-6.500 3.600 1.300-7.300L1.500 9.200l7.300-1z','M12 1.500V12M22.500 9.200L12 12M18.500 21.600L12 12M5.500 21.600L12 12M1.500 9.200L12 12']};
+const GC={s:'#d7263d',b:'#1e5bc6',l:'#eef6fb',a:'#1d9a52',c:'#2a2a2e',h:'#f0c02c'};
+const cutG=c=>`<path d="${CUT[c][0]}" fill="${GC[c]}" stroke="${c==='l'?'#7f98a8':'rgba(0,0,0,.55)'}" stroke-width="1.200" stroke-linejoin="round"/><path d="${CUT[c][1]}" fill="none" stroke="${c==='l'?'#8fa9b9':'#fff'}" stroke-opacity="${c==='c'?.55:.75}" stroke-width=".9" stroke-linejoin="round"/>`;
+const gemS=(c,cls='gem')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${cutG(c)}</svg>`;
+/* 카드 그림: 레벨 1 = 돌 속 원석, 2 = 받침 위 보석, 3 = 왕관 */
 const ART={
-1:'<svg viewBox="0 0 40 28"><ellipse cx="20" cy="16" rx="16" ry="10.5" fill="#cf8b45"/><ellipse cx="20" cy="13.5" rx="16" ry="10" fill="#f0c07a"/><circle cx="13" cy="11" r="2.7" fill="currentColor"/><circle cx="24" cy="8.5" r="2.7" fill="currentColor"/><circle cx="28" cy="15" r="2.7" fill="currentColor"/><circle cx="18" cy="17" r="2.7" fill="currentColor"/></svg>',
-2:'<svg viewBox="0 0 40 32"><path d="M10 17h20l-3 13H13z" fill="#f3b26b"/><path d="M15 17l1.4 13M20 17v13M25 17l-1.4 13" stroke="#d98a3e" stroke-width="1.3"/><path d="M8 18c-2.5-5 2.5-8.5 6-7 1-5.5 11-5.5 12 0 3.5-1.5 8.5 2 6 7z" fill="currentColor"/><path d="M12.5 13.5c3-2 7.5-2 10 0" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="20" cy="5.5" r="3" fill="#d81b3c"/></svg>',
-3:'<svg viewBox="0 0 40 34"><ellipse cx="20" cy="31.5" rx="17" ry="2.3" fill="#000" opacity=".12"/><g stroke="#e3cfc0" stroke-width=".8"><rect x="5" y="21" width="30" height="10" rx="2" fill="#fff"/><rect x="10" y="12.5" width="20" height="8.5" rx="2" fill="#fff"/><rect x="14" y="5.5" width="12" height="7" rx="2" fill="#fff"/></g><path d="M5 23v-0.5a2 2 0 012-2h26a2 2 0 012 2v1.5c-2 0-2 2.5-4 2.5s-2-2.5-4-2.5-2 2.5-4 2.5-2-2.5-4-2.5-2 2.5-4 2.5-2-2.5-4-2.5-2 2.5-4 2.5S7 23 5 23z" fill="currentColor"/><path d="M10 14.5a2 2 0 012-2h16a2 2 0 012 2v.5c-2 0-2 2-4 2s-2-2-4-2-2 2-4 2-2-2-4-2-2 2-4 2z" fill="currentColor"/><path d="M14 7.5a2 2 0 012-2h8a2 2 0 012 2c-2 0-2 1.6-4 1.6S20 7.5 20 7.5s-2 1.6-4 1.6c0-1.6-2-1.6-2-1.6z" fill="currentColor"/><circle cx="20" cy="3.6" r="2.3" fill="#d81b3c"/></svg>'};
+1:c=>`<svg viewBox="0 0 48 36"><path d="M3 33l4-15 9-9 13-2 11 8 5 18z" fill="#a59c92"/><path d="M7 18l9-9 13-2-8 9zM40 15l5 18H33z" fill="#c1b9af"/><path d="M21 16l-6 17h18z" fill="#8b8278" opacity=".6"/><g transform="translate(15 12) scale(.8)">${cutG(c)}</g></svg>`,
+2:c=>`<svg viewBox="0 0 48 36"><path d="M9 27h30l4 7H5z" fill="#7b5a9a"/><ellipse cx="24" cy="27" rx="15" ry="3.500" fill="#a484c2"/><g transform="translate(12.500 2) scale(.96)">${cutG(c)}</g><path d="M6 8v6M3 11h6M41 4v6M38 7h6" stroke="#d99a00" stroke-width="1.600" stroke-linecap="round"/></svg>`,
+3:c=>`<svg viewBox="0 0 48 36"><path d="M5 30L2 9l11 8L24 2l11 15 11-8-3 21z" fill="#f3c53c" stroke="#a97a06" stroke-width="1.200" stroke-linejoin="round"/><path d="M5 30h38v4H5z" fill="#d99a00" stroke="#a97a06"/><circle cx="2.800" cy="8" r="2.200" fill="#fff3c2" stroke="#a97a06"/><circle cx="45.200" cy="8" r="2.200" fill="#fff3c2" stroke="#a97a06"/><g transform="translate(15.500 11.500) scale(.71)">${cutG(c)}</g></svg>`};
+/* 귀족 얼굴: 피부, 머리, 옷 색, 긴 머리, 모자 */
+const PPL={queen:['#f1c9a5','#5a3420','#8a2f5d',1,'crown'],king:['#e3b087','#8d8d93','#7d2231',0,'crown','beard'],princess:['#c98d62','#2c1c17','#2c7a6b',1,'tiara'],prince:['#f4d3b5','#c98a2e','#27509b',0,'tiara'],
+ duchess:['#8d5a3b','#1f1512','#b8641f',1,'hat'],duke:['#f1c9a5','#3a2a22','#2f5c37',0,'hat','beard'],countess:['#f6d9c0','#a63e1d','#4a4a96',1,'bow'],count:['#c98d62','#1f1512','#4c4650',0,'top'],
+ baroness:['#e3b087','#d9b25a','#a33a4c',1,'hat'],baron:['#8d5a3b','#38302e','#33688c',0,'top','beard'],sam:['#f1c9a5','#6b4226','#3f8fd0',0,'cap']};
 function face(a){
- const E={rabbit:'<ellipse cx="14" cy="9" rx="3.6" ry="9" fill="#f4f4f4" stroke="#ddd"/><ellipse cx="26" cy="9" rx="3.6" ry="9" fill="#f4f4f4" stroke="#ddd"/><ellipse cx="14" cy="9" rx="1.6" ry="6" fill="#ffb3c6"/><ellipse cx="26" cy="9" rx="1.6" ry="6" fill="#ffb3c6"/>',
-  bear:'<circle cx="9" cy="14" r="5.5" fill="#9a6a43"/><circle cx="31" cy="14" r="5.5" fill="#9a6a43"/>',
-  cat:'<path d="M7 20L9 6l9 8z M33 20L31 6l-9 8z" fill="#f2a65a"/>',
-  fox:'<path d="M6 20L8 4l10 9z M34 20L32 4l-10 9z" fill="#f07a2a"/>',
-  panda:'<circle cx="9" cy="13" r="5.5" fill="#2b2b33"/><circle cx="31" cy="13" r="5.5" fill="#2b2b33"/>',
-  mouse:'<circle cx="8" cy="12" r="7.5" fill="#c3c3cf"/><circle cx="32" cy="12" r="7.5" fill="#c3c3cf"/><circle cx="8" cy="12" r="4" fill="#ffc2d1"/><circle cx="32" cy="12" r="4" fill="#ffc2d1"/>',
-  pig:'<path d="M8 19L9 8l9 6z M32 19L31 8l-9 6z" fill="#ee9fb0"/>',koala:'<circle cx="7" cy="15" r="7" fill="#8f99a6"/><circle cx="33" cy="15" r="7" fill="#8f99a6"/>',penguin:'',dog:''}[a];
- const H={rabbit:'#f8f8f8',bear:'#a9784f',cat:'#f5b26b',fox:'#f58a3a',panda:'#fafafa',mouse:'#d0d0da',penguin:'#2b2b3a',dog:'#e0aa6c',pig:'#f7bcc8',koala:'#aab3bf'}[a];
- let extra='';
- if(a==='panda')extra='<ellipse cx="14.5" cy="23.5" rx="3.8" ry="4.6" fill="#2b2b33"/><ellipse cx="25.5" cy="23.5" rx="3.8" ry="4.6" fill="#2b2b33"/>';
- if(a==='penguin')extra='<ellipse cx="20" cy="27" rx="9" ry="8.5" fill="#fff"/>';
- if(a==='fox')extra='<path d="M9 28c4 6 18 6 22 0-4 2-7-1-11 3-4-4-7-1-11-3z" fill="#fff"/>';
- if(a==='bear')extra='<ellipse cx="20" cy="29" rx="6" ry="4.5" fill="#e8c9a0"/>';
- const ears2=a==='dog'?'<ellipse cx="8" cy="24" rx="4.5" ry="9" fill="#8b5a2b" transform="rotate(18 8 24)"/><ellipse cx="32" cy="24" rx="4.5" ry="9" fill="#8b5a2b" transform="rotate(-18 32 24)"/>':'';
- const eyeC=a==='panda'?'#fff':'#2a1a1a';
- const nose=a==='penguin'?'<path d="M17 28h6l-3 3.5z" fill="#ff9f1c"/>':'<ellipse cx="20" cy="28" rx="2.2" ry="1.6" fill="#3a2020"/>';
- return `<svg viewBox="0 0 40 40" aria-hidden="true">${E}<circle cx="20" cy="25" r="13" fill="${H}" ${a==='rabbit'||a==='panda'?'stroke="#ddd"':''}/>${extra}${ears2}<circle cx="15" cy="23.5" r="1.9" fill="${eyeC}"/><circle cx="25" cy="23.5" r="1.9" fill="${eyeC}"/>${nose}<circle cx="11" cy="28" r="2" fill="#ff8fab" opacity=".5"/><circle cx="29" cy="28" r="2" fill="#ff8fab" opacity=".5"/></svg>`;
+ const [sk,hr,cl,long,hat,beard]=PPL[a]||PPL.sam;
+ const H={crown:'<path d="M10 12L8.500 2l6.500 4.500L20 1l5 5.500L31.500 2 30 12z" fill="#f3c53c" stroke="#a97a06"/><circle cx="20" cy="8.500" r="1.700" fill="#d7263d"/>',
+  tiara:'<path d="M11 12.500c2-4 5-4 9-8 4 4 7 4 9 8z" fill="#f3c53c" stroke="#a97a06"/><circle cx="20" cy="9" r="1.500" fill="#1e5bc6"/>',
+  hat:`<ellipse cx="20" cy="11.500" rx="14" ry="3" fill="${cl}"/><path d="M11 11c0-9 18-9 18 0z" fill="${cl}"/><path d="M27 9c5-1 6-5 5-8-4 1-7 4-5 8z" fill="#fff" stroke="#bbb" stroke-width=".7"/>`,
+  bow:'<path d="M20 7l-7-4v8zM20 7l7-4v8z" fill="#1d9a52"/><circle cx="20" cy="7" r="2" fill="#f3c53c"/>',
+  top:'<path d="M12.500 11V1h15v10z" fill="#33333a"/><path d="M12.500 8h15v2.500h-15z" fill="#d7263d"/><ellipse cx="20" cy="11.500" rx="12" ry="2.200" fill="#33333a"/>',
+  cap:'<path d="M10 13c0-11 20-11 20 0z" fill="#d7263d"/><path d="M27 11c5 0 8 1 8 3H26z" fill="#a81c2f"/>'}[hat];
+ return `<svg viewBox="0 0 40 40" aria-hidden="true">${long?`<path d="M9 18c0-12 22-12 22 0l2 16H7z" fill="${hr}"/>`:''}<path d="M5 40c0-8 7-10 15-10s15 2 15 10z" fill="${cl}"/><path d="M14 30.500l6 5 6-5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="20" cy="20" r="10.500" fill="${sk}"/><path d="M9.500 19c0-13 21-13 21 0-3-5-6-6-10.500-6s-7.500 1-10.500 6z" fill="${hr}"/>${beard?`<path d="M10.500 22c1 13 18 13 19 0-3 4-6 3-9.500 3s-6.500 1-9.500-3z" fill="${hr}"/>`:''}<circle cx="16" cy="20.500" r="1.400" fill="#2a1a1a"/><circle cx="24" cy="20.500" r="1.400" fill="#2a1a1a"/><path d="M17 26c2 1.600 4 1.600 6 0" stroke="${beard?'#fff':'#8c3a35'}" stroke-width="1.400" fill="none" stroke-linecap="round"/>${H}</svg>`;
 }
-const GEM='<svg class="gem" viewBox="0 0 22 20" aria-hidden="true"><path d="M6 1.5h10l4.5 5.5L11 18.5 1.5 7z" fill="currentColor" stroke="rgba(0,0,0,.45)" stroke-width="1"/><path d="M1.5 7h19M6 1.5 8 7l3 11.5L14 7l2-5.5M8 7l3-5.5L14 7" stroke="rgba(255,255,255,.7)" stroke-width=".9" fill="none"/></svg>';
-const chipH=(c,s=40,t)=>`<span class="chip c-${c}" style="--s:${s}px">${t==null?FL[c]:t}</span>`;
+const chipH=(c,s=40,t)=>`<span class="chip c-${c}" style="--s:${s}px">${t==null?gemS(c,'cg'):t}</span>`;
 const sqH=(c,n)=>`<span class="sq c-${c}">${n}</span>`;
 function cardH(k,cls='',withId=true){
  if(!k) return '<div class="card empty"></div>';
  const cost=F.filter(c=>k.cost[c]).map(c=>`<span class="cc c-${c}">${k.cost[c]}</span>`).join('');
- return `<div class="card t${k.t} b-${k.b} ${cls}" style="--c:var(--k-${k.b})" ${withId?`id="card-${k.id}"`:''} data-id="${k.id}" role="button" tabindex="0" aria-label="${FN[k.b]} ${TN[k.t]}, ${pts(k.p)}"><div class="ctop"><b class="pts">${k.p||''}</b>${GEM}</div><div class="art">${ART[k.t]}</div><div class="cost">${cost}</div></div>`;
+ return `<div class="card t${k.t} b-${k.b} ${cost.split("cc c-").length>3?"many":""} ${cls}" style="--c:var(--k-${k.b})" ${withId?`id="card-${k.id}"`:''} data-id="${k.id}" role="button" tabindex="0" aria-label="${FN[k.b]} ${TN[k.t]}, ${pts(k.p)}"><div class="ctop"><b class="pts">${k.p||''}</b>${gemS(k.b)}</div><div class="art">${ART[k.t](k.b)}</div><div class="cost">${cost}</div></div>`;
 }
 function guestH(g,withId=true){
  return `<div class="guest" ${withId?`id="guest-${g.id}"`:''}>${face(g.a)}<div><div class="gn">${g.n} <span class="g3">3 pts</span></div><div class="gr">${F.filter(c=>g.req[c]).map(c=>sqH(c,g.req[c])).join('')}</div></div></div>`;
@@ -341,7 +348,7 @@ function homeV(){
  const sample=[{t:1,b:'s',p:0,cost:{b:1,l:1,a:1}},{t:2,b:'b',p:2,cost:{a:4,c:2}},{t:3,b:'l',p:4,cost:{c:7}}];
  const n=S.set.n, sp=S.set.speed;
  return `<div class="wrap home"><div class="hero">
- <div><h1>Sweet Workshop</h1><p>Take gem tokens and purchase development cards.<br>Every card you own makes the next one cheaper.<br>Get to <b>15 prestige points</b>!</p>
+ <div><h1>Gem Workshop</h1><p>Take gem tokens and purchase development cards.<br>Every card you own makes the next one cheaper.<br>Get to <b>15 prestige points</b>!</p>
  <div class="menu">
   <button class="btn" data-go="learn">How do you play?</button>
   <button class="btn ghost" data-go="quiz">Quick quiz</button>
@@ -356,7 +363,7 @@ function homeV(){
   <label class="tog" for="o-coach"><span>Table talk from friends</span><input type="checkbox" id="o-coach" ${S.set.coach?'checked':''}></label>
   <label class="tog" for="o-step"><span>Pause after each CP turn</span><input type="checkbox" id="o-step" ${S.set.step?'checked':''}></label>
  </div></div>
- <div class="shop" aria-hidden="true"><div class="awning"></div><div class="scene">
+ <div class="shop" aria-hidden="true"><div class="scene">
   <div class="fan">${sample.map(k=>cardH(k,'',false)).join('')}</div>
   <div class="stack">${ALL.map(c=>chipH(c,44)).join('')}</div>
   <div class="stack">${guestH(GUESTS[0],false)}${guestH(GUESTS[1],false)}</div>
@@ -369,7 +376,7 @@ const LS=[
  {h:'Get to 15 prestige points',x:"You're a gem merchant.<br>Purchase <b>development cards</b> to earn <b>prestige points</b>. That's the number in the top left corner.<br>Get to <b>15</b> and the last round is on.",
   v:()=>`<div class="row2">${cardH(mk(1,'a',{s:4},1),'',false)}${cardH(mk(2,'s',{l:5},2),'',false)}${cardH(mk(3,'c',{b:7},4),'',false)}</div><div class="big">1 + 2 + 4 = 7 points</div>`},
  {h:'The table',x:"Up top: the <b>nobles</b>. Then three rows of <b>development cards</b>, 4 face up in each row.<br><b>Level 1</b> (green) is cheap, <b>level 2</b> (yellow) is in the middle, <b>level 3</b> (blue) costs a lot but gives lots of points.<br>And the <b>gem tokens</b>.",
-  v:()=>`<div class="mini"><div class="mz">Nobles ${face('rabbit').replace('<svg','<svg width="30" height="30"')}${face('bear').replace('<svg','<svg width="30" height="30"')}${face('cat').replace('<svg','<svg width="30" height="30"')}</div>
+  v:()=>`<div class="mini"><div class="mz">Nobles ${face('queen').replace('<svg','<svg width="30" height="30"')}${face('king').replace('<svg','<svg width="30" height="30"')}${face('princess').replace('<svg','<svg width="30" height="30"')}</div>
   ${[3,2,1].map(t=>`<div class="mz" style="box-shadow:inset 6px 0 0 var(--t${t})">&nbsp;${TN[t]} <span class="r">${F.slice(0,4).map((c,i)=>`<i style="--c:var(--k-${F[(i+t)%5]})"></i>`).join('')}</span></div>`).join('')}
   <div class="mz">Gem tokens <span class="r">${ALL.map(c=>chipH(c,20,'')).join('')}</span></div><div class="mz" style="outline:3px solid var(--acc)">Your spot (tokens, cards, reserved cards)</div></div>`},
  {h:'Gem tokens',x:"There are five gems: <b>ruby, sapphire, diamond, emerald, onyx</b>.<br><b>Gold</b> is the <b>joker</b>. It's wild, so it counts as any gem.",
@@ -392,7 +399,7 @@ const LS=[
  {h:'10 tokens max',x:"You can't have more than <b>10 tokens</b> at the end of your turn. Gold counts too.<br>Got more? Return the extras.",
   v:()=>`<div class="row2" style="max-width:300px">${['s','s','b','l','l','a','c','c','b','h'].map(c=>chipH(c,30)).join('')}<span class="xmark">${chipH('a',30)}</span><span class="xmark">${chipH('b',30)}</span></div><div class="lbl">12 tokens → return 2</div>`},
  {h:'Scoring',x:"Your score = <b>prestige points</b> on your cards + <b>3 per noble</b>.<br>Cards with no points still matter. They're bonuses!",
-  v:()=>`<div class="row2">${cardH(mk(1,'a',{s:4},1),'',false)}${cardH(mk(2,'b',{l:5},2),'',false)}<span class="eq">+</span>${face('fox').replace('<svg','<svg width="52" height="52"')}</div><div class="big" style="font-size:34px">1 + 2 + 3 = 6 points</div>`},
+  v:()=>`<div class="row2">${cardH(mk(1,'a',{s:4},1),'',false)}${cardH(mk(2,'b',{l:5},2),'',false)}<span class="eq">+</span>${face('prince').replace('<svg','<svg width="52" height="52"')}</div><div class="big" style="font-size:34px">1 + 2 + 3 = 6 points</div>`},
  {h:'Game end',x:"When someone gets to 15 prestige points, <b>finish the round</b> so everybody gets the same number of turns.<br>Most points <b>wins</b>.<br>Tied? Whoever purchased <b>fewer development cards</b> wins.",
   v:()=>`<div class="row2 j" style="font-size:22px"><span class="turnpill" style="--pc:var(--acc)">You</span>→<span class="turnpill" style="--pc:var(--cp1)">CP1</span>→<span class="turnpill" style="--pc:var(--cp2)">CP2</span>→ done</div><div class="big">15 points</div><div class="lbl">the youngest player starts, then clockwise</div>`}
 ];
@@ -411,7 +418,7 @@ const QZ=[
  {q:'Only 3 ruby tokens left. Can I take 2 rubies?',v:()=>`<div class="row2">${chipH('s',44)}${chipH('s',44)}${chipH('s',44)}</div>`,o:['Yeah, sure','Nope'],a:1,e:'Two of the same only works if there are 4 or more.'},
  {q:'I have 1 ruby bonus. How many ruby tokens do I spend on this?',v:()=>`<div class="row2">${cardH(mk(1,'s',{c:3},0),'',false)}<span class="eq">→</span>${cardH(mk(2,'l',{s:3,b:1},1),'',false)}</div>`,o:['3','2','1'],a:1,e:'1 ruby bonus = 1 ruby off. 3 − 1 = 2!'},
  {q:"What's gold for?",v:()=>chipH('h',60),o:["It's a joker, counts as any gem","It's worth 1 point","Nothing, really"],a:0,e:'Gold is the joker! You take one when you reserve.'},
- {q:'I have cards worth 1 and 2 points, plus one noble. My score?',v:()=>`<div class="row2">${cardH(mk(1,'a',{s:4},1),'',false)}${cardH(mk(2,'b',{l:5},2),'',false)}${face('panda').replace('<svg','<svg width="52" height="52"')}</div>`,o:['3','6','4'],a:1,e:'1 + 2 + 3 for the noble = 6!'},
+ {q:'I have cards worth 1 and 2 points, plus one noble. My score?',v:()=>`<div class="row2">${cardH(mk(1,'a',{s:4},1),'',false)}${cardH(mk(2,'b',{l:5},2),'',false)}${face('duchess').replace('<svg','<svg width="52" height="52"')}</div>`,o:['3','6','4'],a:1,e:'1 + 2 + 3 for the noble = 6!'},
  {q:'My turn is over and I have 12 tokens. Now what?',o:['Just keep them','Return 2 tokens','Toss a card'],a:1,e:'10 max! Return the extras.'},
  {q:'When does a noble visit you?',v:()=>guestH(GUESTS[1],false),o:['When I spend tokens','End of my turn, if my bonuses match','Whenever I want'],a:1,e:"It's automatic once your bonuses match. Tokens don't count."},
  {q:'How many cards can you have reserved?',o:['1','3','As many as I want'],a:1,e:'3 max. To free up a spot, purchase one of them.'},
@@ -463,7 +470,7 @@ function gameV(){
   </div>
   <div class="rcol">
    ${g.n>1?`<div class="opps o-opps">${g.players.slice(1).map((p,i)=>plH(p,i+1)).join('')}</div>`:''}
-   <div class="news o-news">${face('rabbit')}<div><div class="msg" aria-live="polite">${g.news}</div>${tip?`<div class="tip">${tip}</div>`:''}</div></div>
+   <div class="news o-news">${face('sam')}<div><div class="msg" aria-live="polite">${g.news}</div>${tip?`<div class="tip">${tip}</div>`:''}</div></div>
    <div class="actbar o-act">${act}</div>
    <div class="o-me">${plH(me,0)}</div>
    <details class="log o-log"><summary>What's happened so far (${g.log.length})</summary><ol reversed>${g.log.slice().reverse().map(l=>`<li>${l}</li>`).join('')}</ol></details>

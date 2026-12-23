@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#22304a">
+<title>Tile Trail number game</title>
+<meta name="claude:search" content="Tile Trail is a practice page for the tabletop tile game Rummikub in casual English, with its real rules, scoring and vocabulary: racks, pool, runs, groups, a 30-point initial meld, manipulation and jokers. A picture walkthrough and quiz come first, then a game with computer friends CP1 and CP2 and tips from a watching friend. Made for kids on iPhone and iPad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only light;
+--bg:#faf9f5;--table:#dfe9f3;--felt:#3a6c9e;--rackc:#22304a;--tile:#fdf5df;--panel:#fff;--panel2:#f1f5f9;
+--ink:#1b2536;--mut:#5b6678;--line:#cfdae6;
+--up:#245d97;--acc:#f7a823;--acc2:#1f5288;--cp1:#b8433a;--cp2:#27806a;--ok:#16a34a;--bad:#d11a3a;
+--t0:#cc2936;--t1:#1b66c9;--t2:#d97200;--t3:#24262b;
+--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+h1,h2,h3,.j{font-family:Fredoka,"Nunito",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:48px;padding:10px 20px;border-radius:16px;background:var(--up);color:#fff;font:20px/1 Fredoka,sans-serif;box-shadow:0 4px 0 #163f68;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #163f68}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.btn.sun{background:var(--acc);color:#3a2a00;box-shadow:0 4px 0 #c98a00}
+.btn:disabled{opacity:.4;pointer-events:none}
+.wrap{max-width:1100px;margin:0 auto;padding:calc(16px + var(--sat)) max(16px,var(--sar)) calc(24px + var(--sab)) max(16px,var(--sal))}
+
+/* home */
+.home{min-height:100%;display:grid;align-content:center}
+.hero{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
+.hero h1{font-size:clamp(40px,9vw,64px);color:var(--acc2)}
+.hero p{font-size:18px;margin:10px 0 0}
+.stage{background:var(--table);border-radius:28px;padding:18px;display:grid;gap:16px}
+@media(max-width:759px){.stage{order:-1}}
+.menu{display:grid;gap:12px;margin-top:22px}.menu .btn{width:100%;font-size:22px;min-height:58px}
+.seg{display:flex;gap:6px;background:var(--panel);padding:5px;border-radius:16px;box-shadow:0 2px 0 var(--line)}
+.seg button{flex:1;min-height:44px;border-radius:12px;font:17px Fredoka,sans-serif}
+.seg button[aria-pressed=true]{background:var(--up);color:#fff}
+.opt{display:grid;gap:8px;margin-top:18px}.opt label{font:16px Fredoka,sans-serif;color:var(--mut)}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-radius:14px;padding:8px 12px;min-height:48px;box-shadow:0 2px 0 var(--line)}
+.tog input{width:26px;height:26px;accent-color:var(--up)}
+
+/* learn / quiz */
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.lhead h2{font-size:24px}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--up);width:24px;border-radius:6px}
+.lcard{background:var(--panel);border-radius:26px;padding:20px;box-shadow:0 4px 0 var(--line);display:grid;gap:16px}
+@media(min-width:760px){.lcard{grid-template-columns:1.1fr 1fr;align-items:center;padding:28px}}
+.lcard h3{font-size:clamp(28px,6vw,40px);color:var(--acc2)}
+.lcard .tx{font-size:19px;line-height:1.6}.lcard .tx b{color:var(--acc2)}
+.vis{background:var(--table);border-radius:20px;padding:16px;display:grid;gap:12px;place-items:center;min-height:190px}
+.row2{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.lbl{font:15px Fredoka,sans-serif;text-align:center}
+.big{font:40px/1 Fredoka,sans-serif;color:var(--acc2);text-align:center}
+.say{background:var(--panel);border-radius:16px;padding:10px 14px;font:17px Fredoka,sans-serif;position:relative}
+.say.no{text-decoration:line-through;color:var(--bad)}
+.qopts{display:grid;gap:10px}
+.qopt{min-height:56px;border-radius:16px;background:var(--panel2);border:3px solid var(--line);font:19px Fredoka,sans-serif;padding:8px 14px;text-align:left}
+.qopt.right{border-color:var(--ok);background:#dcfce7;color:#14532d}.qopt.wrong{border-color:var(--bad);background:#ffe4e6;color:#881337}
+.fb{font-size:18px;padding:12px 14px;border-radius:14px;background:var(--panel2)}
+.navb{display:flex;gap:10px;justify-content:space-between}
+
+/* game */
+.game{height:100%;display:flex;flex-direction:column}
+.gbar{display:flex;align-items:center;gap:8px;padding:calc(6px + var(--sat)) max(10px,var(--sar)) 6px max(10px,var(--sal));background:var(--rackc);border-bottom:3px solid var(--acc);color:#fff}
+.gbar .ttl{flex:1;font:18px/1.1 Fredoka,sans-serif;text-align:center}
+.gbar button{min-height:40px;min-width:44px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.22);font:16px Fredoka,sans-serif}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;background:#fff;color:var(--pc,var(--up));font:15px Fredoka,sans-serif}
+.gmain{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:10px max(10px,var(--sar)) calc(14px + var(--sab)) max(10px,var(--sal))}
+.lcol,.rcol{display:contents}
+@media(min-width:860px){.gmain{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);align-items:start;max-width:1280px;margin:0 auto;width:100%;gap:14px}
+ .lcol,.rcol{display:flex;flex-direction:column;gap:12px}.rcol{position:sticky;top:0}}
+.stat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 var(--line)}
+.stat .deck{position:relative}
+.stat .meter{height:14px;border-radius:7px;background:var(--panel2);overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
+.stat .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--up),var(--acc));border-radius:7px;transition:width .4s}
+.stat .t{font:15px/1.3 Fredoka,sans-serif}
+.stat .left{font:26px/1 Fredoka,sans-serif;color:var(--acc2);text-align:right}.stat .left small{display:block;font-size:13px;color:var(--mut)}
+.opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pl{background:var(--panel);border-radius:16px;padding:8px 10px;box-shadow:0 3px 0 var(--line);border:3px solid transparent}
+.pl.turn{border-color:var(--pc);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 30%,transparent)}
+.plh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.plh .nm{font:18px/1 Fredoka,sans-serif;color:var(--pc)}.plh .ct{margin-left:auto;font:15px Fredoka,sans-serif;color:var(--mut)}
+.mini{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}.mini .nc{width:30px;font-size:15px;border-width:2px}.mini .nc::before,.mini .nc::after{content:none}.mini .nc .bar{height:4px}
+.news{background:var(--panel);border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 var(--line);display:flex;gap:10px;align-items:flex-start;min-height:64px}
+.news svg{width:44px;height:44px;flex:none}
+.news .msg{font:17px/1.35 Fredoka,sans-serif}.news .tip{font-size:15px;color:var(--mut);margin-top:3px}
+.whyh{margin-top:6px;font:15px Fredoka,sans-serif;color:var(--acc2)}
+.why{margin:2px 0 0;padding-left:20px;font:15px/1.45 Nunito,sans-serif}.why li{margin:2px 0}
+.me{background:var(--panel);border-radius:18px;padding:10px;box-shadow:0 3px 0 var(--line);border:3px solid transparent}
+.me.turn{border-color:var(--up)}
+.actbar{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:18px;padding:8px;box-shadow:0 3px 0 var(--line);min-height:64px;flex-wrap:wrap}
+.actbar .info{flex:1;font:16px/1.3 Fredoka,sans-serif;min-width:140px}
+.actbar .btn{min-height:46px;padding:8px 16px;font-size:18px}
+.log{background:var(--panel);border-radius:18px;padding:8px 12px;box-shadow:0 3px 0 var(--line)}
+.log summary{font:16px Fredoka,sans-serif;min-height:36px;display:flex;align-items:center;cursor:pointer}
+.log ol{margin:0;padding-left:22px;max-height:240px;overflow:auto;font-size:15px}
+.fly{position:fixed;left:0;top:0;z-index:80;pointer-events:none;will-change:transform}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(20,18,18,.5);display:grid;align-items:end;justify-items:center}
+@media(min-width:700px){.ov{align-items:center}}
+.sheet{background:var(--panel);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:18px max(18px,var(--sar)) calc(18px + var(--sab)) max(18px,var(--sal));max-height:92%;overflow:auto;animation:up .25s ease-out}
+@media(min-width:700px){.sheet{border-radius:26px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:28px;color:var(--acc2);margin-bottom:10px}
+.shbtn{display:flex;gap:8px;flex-wrap:wrap}.shbtn .btn{flex:1}
+.mlist{display:grid;gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--sab));transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--panel);padding:12px 18px;border-radius:16px;font:17px Fredoka,sans-serif;max-width:90vw;text-align:center;animation:up .2s}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.res div{background:var(--panel2);border-radius:14px;padding:10px;text-align:center;font:15px Fredoka,sans-serif}.res b{display:block;font-size:30px;color:var(--acc2)}
+.scale{display:grid;gap:4px;font-size:15px;margin:10px 0}
+.scale div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:10px}.scale .on{background:var(--acc);color:#3a2a00;font-family:Fredoka,sans-serif}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* tiles */
+.tl{--w:38px;position:relative;width:var(--w);height:calc(var(--w)*1.32);border-radius:calc(var(--w)*.17);background:var(--tile);color:var(--tc);display:grid;justify-items:center;align-content:center;gap:calc(var(--w)*.05);padding:0;font:calc(var(--w)*.6)/1 Fredoka,sans-serif;box-shadow:0 2px 0 #cdbf98,0 3px 5px rgba(0,0,0,.22);flex:none;transition:transform .15s,box-shadow .15s}
+.tl svg{width:36%;height:auto;display:block}.tl.j svg{width:74%}
+.tl.back{background:repeating-linear-gradient(135deg,#ece0bd 0 5px,#f6ecd0 5px 10px)}
+.tl.sel{transform:translateY(-7px);box-shadow:0 0 0 3px var(--acc),0 8px 12px rgba(0,0,0,.3);z-index:2}
+.tl.mine{box-shadow:0 2px 0 #cdbf98,0 0 0 2px #ffe08a}.tl.mine.sel{box-shadow:0 0 0 3px var(--acc),0 8px 12px rgba(0,0,0,.3)}
+.tl.gl{animation:gl 1s ease-in-out infinite}
+@keyframes gl{50%{box-shadow:0 0 0 4px var(--acc)}}
+.felt{background:var(--felt);border-radius:20px;padding:12px;display:flex;flex-wrap:wrap;gap:14px 12px;align-content:flex-start;min-height:170px;position:relative}
+.set{display:flex;align-items:center;gap:3px;padding:5px;border-radius:12px;background:rgba(255,255,255,.12);border:2px solid transparent;flex-wrap:wrap}
+.set.bad{border:2px dashed #ffd166;background:rgba(255,209,102,.18)}
+.set.gl{border-color:var(--acc)}
+.set.lock{filter:grayscale(.2);opacity:.8}
+.plus{width:40px;height:44px;border-radius:12px;background:var(--acc);color:#2b1d00;font:26px/1 Fredoka,sans-serif;flex:none}
+.newset{min-height:62px;min-width:112px;border-radius:14px;border:3px dashed #fff;color:#fff;font:17px Fredoka,sans-serif;padding:6px 12px;background:rgba(255,255,255,.12)}
+.newset.gl{background:var(--acc);color:#2b1d00;border-color:#fff}
+#tnew{width:44px;height:52px}
+.empty{color:#fff;font:17px/1.4 Fredoka,sans-serif;opacity:.95;margin:auto;text-align:center}
+.rack{background:var(--rackc);border-radius:18px;padding:10px 8px;display:flex;flex-wrap:wrap;gap:7px 5px;justify-content:center;min-height:70px}
+.rtop{display:flex;align-items:center;gap:8px;margin-bottom:6px;font:16px Fredoka,sans-serif}.rtop .sp{flex:1}
+.mini-b{min-height:40px;padding:0 12px;border-radius:12px;background:var(--panel2);font:15px Fredoka,sans-serif;box-shadow:0 2px 0 var(--line)}
+.mini-b[aria-pressed=true]{background:var(--rackc);color:#fff}
+.dock{background:var(--panel);border-radius:20px;padding:10px;box-shadow:0 3px 0 var(--line);display:grid;gap:8px}
+.dock.turn{box-shadow:0 0 0 3px var(--acc)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .btn{flex:1;min-height:46px;padding:8px 10px;font-size:18px;white-space:nowrap}
+.inf{font:16px/1.3 Fredoka,sans-serif}.inf.w{color:#a33c00}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.strip.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sb{background:var(--panel);border-radius:16px;padding:7px 9px;box-shadow:0 3px 0 var(--line);border:3px solid transparent;display:flex;align-items:center;gap:8px;font:14px/1.2 Fredoka,sans-serif;color:var(--mut)}
+.sb b{display:block;font-weight:400;font-size:17px;color:var(--pc)}.sb.turn{border-color:var(--pc)}.sb .tl{--w:26px;color:var(--ink);font-size:15px}
+.news{max-height:34vh;overflow:auto}
+.o-opps{order:1}.o-news{order:2}.o-table{order:3}.o-dock{order:4}.o-log{order:5}
+.stage .set,.vis .set{background:none;padding:0}
+.fl{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.vis .tl,.stage .tl{--w:40px}
+.stage{background:var(--felt)}.stage .rack{width:100%}
+.prac{font:18px Fredoka,sans-serif;color:var(--mut);margin:4px 0 0!important}
+.cross{outline:3px solid var(--bad);outline-offset:4px;border-radius:10px}.okk{outline:3px solid var(--ok);outline-offset:4px;border-radius:10px}
+.vis .lbl{margin:2px 0 6px}
+table.score{width:100%;border-collapse:collapse;font-size:17px;margin:8px 0}
+table.score th,table.score td{padding:8px 4px;text-align:center;border-bottom:2px solid var(--line)}
+table.score th{font:15px Fredoka,sans-serif;color:var(--mut);font-weight:400}table.score td:first-child{text-align:left;font-family:Fredoka,sans-serif}
+table.score tr.win td{background:#fff0c2}
+@media(max-width:859px){.o-dock{position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 14px rgba(20,30,50,.22)}.dock.turn{box-shadow:0 0 0 3px var(--acc),0 -4px 14px rgba(20,30,50,.22)}
+ .felt .tl{--w:30px}.felt{flex:1 1 200px;min-height:200px;overflow-y:auto;gap:8px;padding:10px}.set{padding:4px;gap:2px}.news{max-height:25vh;flex:none}.o-opps,.o-log,.o-dock{flex:none}.rack .tl{--w:36px}.rack.many .tl{--w:32px}.rack{max-height:32vh;overflow:auto}}
+@media(min-width:860px){.felt{min-height:360px}.felt .tl{--w:42px}.rack .tl{--w:46px}.rack.many .tl{--w:40px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><h1 style="color:#1f5288">Tile Trail</h1><p>Loading…</p></div></div>
+<script>
+{
+const KEY='tile-trail-v1',HAND=14,FIRST=30;
+const PC=['var(--up)','var(--cp1)','var(--cp2)'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id),app=$('app');
+let S,busy=false,sel=[],glow={t:[],s:null,n:false},toastT,tapWait=null,skipping=false,tick=null;
+const def=()=>({screen:'home',step:0,q:{i:0,score:0,pick:null},set:{speed:'normal',step:false,coach:true,timer:false,sort:'run',n:3},cum:null,g:null});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function spd(){if(skipping)return .05;if(reduce)return .25;return {slow:1.6,normal:1,fast:.45}[S.set.speed]||1}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms*spd()));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ===== 타일: 0~103 숫자, 104~105 joker ===== */
+const CN=['red','blue','orange','black'];
+const isJ=t=>t>103,C=t=>isJ(t)?-1:Math.floor(t/13)%4,N=t=>isJ(t)?0:t%13+1;
+const T=(c,n,k=0)=>k*52+c*13+n-1,J=104;
+const nm=t=>isJ(t)?'joker':CN[C(t)]+' '+N(t);
+const SH=['<circle cx="10" cy="10" r="8"/>','<path d="M10 1l9 9-9 9-9-9z"/>','<path d="M10 2l9 16H1z"/>','<rect x="2.500" y="2.500" width="15" height="15" rx="2"/>'];
+const JS='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20L20 2l8 8z" fill="#cc2936"/><path d="M20 20h18l-8 8z" fill="#1b66c9"/><path d="M20 20v18l-8-8z" fill="#d97200"/><path d="M20 20H2l8-8z" fill="#24262b"/><circle cx="20" cy="20" r="4.500" fill="#f7c948" stroke="#8a6300"/></svg>';
+function tlH(t,cls='',id=true,tag='button'){
+ return `<${tag} class="tl ${isJ(t)?'j':''} ${cls}" ${id?`id="tl-${t}" data-t="${t}"`:''} style="--tc:var(--t${isJ(t)?3:C(t)})" aria-label="${nm(t)}">${isJ(t)?JS:N(t)+`<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">${SH[C(t)]}</svg>`}</${tag}>`;
+}
+const show=(a,cls='')=>`<div class="fl ${cls}">${a.map(t=>tlH(t,'',false,'span')).join('')}</div>`;
+const backH=()=>'<span class="tl back"></span>';
+const sam='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 40c0-8 7-10 15-10s15 2 15 10z" fill="#f7a823"/><circle cx="20" cy="20" r="10.500" fill="#e3b087"/><path d="M9.500 19c0-13 21-13 21 0-3-5-6-6-10.500-6s-7.500 1-10.500 6z" fill="#3a2a22"/><path d="M9 13c1-11 21-11 22 0z" fill="#245d97"/><path d="M27 11c5 0 8 1 8 3H26z" fill="#163f68"/><circle cx="16" cy="20.500" r="1.400" fill="#2a1a1a"/><circle cx="24" cy="20.500" r="1.400" fill="#2a1a1a"/><path d="M17 26c2 1.600 4 1.600 6 0" stroke="#8c3a35" stroke-width="1.400" fill="none" stroke-linecap="round"/></svg>';
+
+/* ===== 규칙: run / group ===== */
+function arr(ts){
+ if(ts.length<3)return null;
+ const js=ts.filter(isJ),re=ts.filter(t=>!isJ(t));if(!re.length)return null;
+ const c=C(re[0]),n=N(re[0]);
+ if(re.every(t=>C(t)===c)){
+  const by={};re.forEach(t=>by[N(t)]=t);const ks=Object.keys(by).map(Number);
+  if(ks.length===re.length){
+   let lo=Math.min(...ks),hi=Math.max(...ks),x=js.length-(hi-lo+1-re.length);
+   if(x>=0&&ts.length<=13){while(x>0&&hi<13){hi++;x--}while(x>0){lo--;x--}
+    const o=[],v=[],q=js.slice();for(let i=lo;i<=hi;i++){o.push(by[i]!=null?by[i]:q.shift());v.push(i)}
+    return {k:'run',c,o,v}}}}
+ if(ts.length<=4&&re.every(t=>N(t)===n)&&new Set(re.map(C)).size===re.length)
+  return {k:'group',n,o:[...re.sort((a,b)=>C(a)-C(b)),...js],v:ts.map(()=>n)};
+ return null;
+}
+const sum=ts=>{const a=arr(ts);return a?a.v.reduce((x,y)=>x+y,0):0};
+const tidy=ts=>{const a=arr(ts);return a?a.o:ts.slice().sort((x,y)=>(isJ(x)-isJ(y))||N(x)-N(y)||C(x)-C(y))};
+const val=r=>r.reduce((s,t)=>s+(isJ(t)?30:N(t)),0);
+const txt=ts=>{const a=arr(ts);if(!a)return ts.map(nm).join(', ');return a.k==='run'?`${CN[a.c]} ${a.o.map((t,i)=>isJ(t)?'joker':a.v[i]).join('-')}`:a.o.map(nm).join(', ')};
+/* joker 바꾸기: 이 타일이 대신할 수 있는 joker */
+function swapJ(ts,t){
+ if(isJ(t))return null;const a=arr(ts);if(!a)return null;
+ for(let i=0;i<a.o.length;i++)if(isJ(a.o[i])){
+  if(a.k==='run'?(C(t)===a.c&&N(t)===a.v[i]):(N(t)===a.n&&!a.o.some(x=>C(x)===C(t))))return a.o[i]}
+ return null;
+}
+/* 세트에서 타일을 빼면 run은 빠진 자리에서 나뉜다 */
+function pull(ts,out){
+ const a=arr(ts);if(!a||a.k!=='run')return [ts.filter(t=>!out.includes(t))].filter(x=>x.length);
+ const r=[];let cur=[];a.o.forEach(t=>{if(out.includes(t)){if(cur.length)r.push(cur);cur=[]}else cur.push(t)});if(cur.length)r.push(cur);return r;
+}
+
+/* ===== 판 ===== */
+function newGame(n){
+ return {n,players:['You','CP1','CP2'].slice(0,n).map((name,i)=>({name,cp:i>0,rack:[],melded:false})),pool:shuffle([...Array(106).keys()]),table:[],nid:1,turn:0,t:null,pass:0,news:'Setting up…',why:'',log:[],over:false,dealing:true,sec:60};
+}
+const copyT=t=>t.map(s=>({id:s.id,t:s.t.slice()}));
+function openTurn(){const g=S.g;g.t={table:copyT(g.table),rack:g.players[g.turn].rack.slice(),free:[]};sel=[];glow={t:[],s:null,n:false};g.sec=60}
+const onTable=t=>S.g.table.find(s=>s.t.includes(t));
+const placed=()=>{const g=S.g,r=g.players[g.turn].rack;return g.t.rack.filter(t=>!r.includes(t))};
+const owed=()=>{const g=S.g;return g.players[g.turn].rack.filter(t=>!g.t.rack.includes(t))};
+const isNew=s=>!S.g.t.table.some(x=>x.id===s.id);
+const newPts=()=>S.g.table.filter(isNew).reduce((x,s)=>x+sum(s.t),0);
+/* 타일들을 새 세트나 기존 세트로 옮긴다 */
+function move(ts,sid){
+ const g=S.g,p=g.players[g.turn];if(sid!=null){const s=g.table.find(x=>x.id===sid);ts=ts.filter(t=>!s.t.includes(t))}
+ if(!ts.length)return;
+ p.rack=p.rack.filter(t=>!ts.includes(t));
+ const out=[];for(const s of g.table){const mine=ts.filter(t=>s.t.includes(t));if(!mine.length){out.push(s);continue}
+  pull(s.t,mine).forEach((q,i)=>out.push({id:i?g.nid++:s.id,t:tidy(q)}))}
+ g.table=out;
+ if(sid==null){g.table.push({id:g.nid++,t:tidy(ts)});return g.nid-1}
+ const s=g.table.find(x=>x.id===sid);s.t=tidy([...s.t,...ts]);return sid;
+}
+function doSwap(sid,t,j){const g=S.g,p=g.players[g.turn];
+ if(p.rack.includes(t))p.rack=p.rack.filter(x=>x!==t);else{const o=onTable(t);const parts=pull(o.t,[t]);g.table=g.table.flatMap(s=>s.id===o.id?parts.map((q,i)=>({id:i?g.nid++:s.id,t:q})):[s])}
+ const s=g.table.find(x=>x.id===sid);s.t=tidy(s.t.map(x=>x===j?t:x));p.rack.push(j);g.t.free.push(j)}
+/* 끝내도 되는지 확인 */
+function check(){
+ const g=S.g,p=g.players[g.turn],pl=placed(),bad=g.table.filter(s=>!arr(s.t)),ow=owed();
+ if(bad.length)return {ok:false,m:bad.some(s=>s.t.length<3)?'The dashed set needs at least 3 tiles.':"The dashed one isn't a run or a group yet."};
+ if(ow.length)return {ok:false,m:'You freed the joker! Use it in a new set this turn.'};
+ if(!pl.length)return {ok:false,none:true,m:p.melded?'Play a tile, or draw one.':'First time down? You need 30 points.'};
+ if(!p.melded){const n=newPts();if(n<FIRST)return {ok:false,m:`That's ${n} points. You need ${FIRST} the first time.`};return {ok:true,m:`${n} points! That's enough for your initial meld.`}}
+ return {ok:true,m:'Looks good! Every set works.'};
+}
+
+/* ===== 생각하기 (CP와 힌트가 같이 쓴다) ===== */
+function cands(rack,jok){
+ const by={},js=jok?rack.filter(isJ):[];rack.forEach(t=>{if(!isJ(t)){const k=C(t)*20+N(t);(by[k]=by[k]||[]).push(t)}});
+ const has=(c,n)=>by[c*20+n]&&by[c*20+n][0],out=[];
+ const add=(ts,j)=>{const s=sum(ts);if(s)out.push({ts,j,s})};
+ for(let c=0;c<4;c++)for(let a=1;a<=11;a++)for(let l=3;l<=5&&a+l-1<=13;l++){
+  const ts=[];let miss=0;for(let n=a;n<a+l;n++){const t=has(c,n);if(t!=null)ts.push(t);else miss++}
+  if(!miss)add(ts,0);else if(miss===1&&js.length)add([...ts,js[0]],1)}
+ for(let n=1;n<=13;n++){const h=[0,1,2,3].filter(c=>has(c,n)!=null).map(c=>has(c,n));
+  for(let m=1;m<16;m++){const ts=h.filter((_,i)=>m>>i&1);if(m>>h.length)break;if(ts.length>=3)add(ts,0);if(js.length&&(ts.length===2||ts.length===3))add([...ts,js[0]],1)}}
+ return {out,by,js};
+}
+function pack(rack,min,jok){
+ const {out,by,js}=cands(rack,jok);out.sort((a,b)=>a.j-b.j||b.ts.length-a.ts.length||b.s-a.s);
+ let best=null,nodes=0;const used=new Set();
+ const pick=t=>{if(isJ(t))return js.find(x=>!used.has(x));return by[C(t)*20+N(t)].find(x=>!used.has(x))};
+ (function go(i,sets,pts,cnt,j){
+  if(nodes++>6000)return;
+  if(sets.length&&pts>=min){const v=cnt*100+pts-j*260;if(!best||v>best.v)best={v,sets:sets.map(x=>x.slice()),pts}}
+  if(sets.length>=5)return;
+  for(let k=i;k<out.length;k++){const ids=[];let ok=true;for(const t of out[k].ts){const x=pick(t);if(x==null){ok=false;break}used.add(x);ids.push(x)}
+   if(ok)go(k,[...sets,ids],pts+out[k].s,cnt+ids.length,j+out[k].j);ids.forEach(x=>used.delete(x))}
+ })(0,[],0,0,0);
+ return best;
+}
+const spare=(ts,t)=>pull(ts,[t]).every(q=>arr(q));
+/* 다음 한 수: {k:'new'|'add'|'borrow'|'swap', ts, sid, j} */
+function think(){
+ const g=S.g,p=g.players[g.turn],rack=p.rack,late=rack.length<=5||g.pool.length<12,ow=owed();
+ if(ow.length){const b=cands(rack,true).out.filter(x=>x.ts.includes(ow[0])||x.j).sort((a,b)=>b.ts.length-a.ts.length)[0];
+  return b?{k:'new',ts:b.ts.map(t=>isJ(t)?ow[0]:t)}:null}
+ if(!p.melded){const nd=FIRST-newPts();if(nd<=0)return null;const b=pack(rack,nd,false)||pack(rack,nd,true);return b?{k:'new',ts:b.sets[0],all:b.sets,pts:b.pts}:null}
+ const b=pack(rack,0,false);if(b)return {k:'new',ts:b.sets[0]};
+ for(const s of g.table)for(const t of rack)if(!isJ(t)){const j=swapJ(s.t,t);if(j!=null){const r=[...rack.filter(x=>x!==t&&!isJ(x)),j];if(cands(r,true).out.some(x=>x.j))return {k:'swap',ts:[t],sid:s.id,j}}}
+ for(const t of rack)if(!isJ(t))for(const s of g.table)if(arr([...s.t,t]))return {k:'add',ts:[t],sid:s.id};
+ const tt=g.table.flatMap(s=>s.t.filter(t=>!isJ(t)).map(t=>({t,s}))),fr=tt.filter(x=>spare(x.s.t,x.t)),mine=rack.filter(t=>!isJ(t));
+ for(const f of fr)for(let a=0;a<mine.length;a++)for(let c=a+1;c<mine.length;c++)if(arr([f.t,mine[a],mine[c]]))return {k:'borrow',ts:[f.t,mine[a],mine[c]]};
+ for(const t of mine)for(const s of g.table){const a=arr(s.t);if(!a||a.k!=='run'||C(t)!==a.c||s.t.some(isJ))continue;const i=a.v.indexOf(N(t));if(i>=2&&a.v.length-1-i>=2)return {k:'borrow',ts:[t,...a.o.slice(i+1)]}}
+ for(let a=0;a<fr.length;a++)for(let c=a+1;c<fr.length;c++)if(fr[a].s.id!==fr[c].s.id)for(const t of mine)if(arr([fr[a].t,fr[c].t,t]))return {k:'borrow',ts:[fr[a].t,fr[c].t,t]};
+ if(late&&rack.some(isJ)){const b2=pack(rack,0,true);if(b2)return {k:'new',ts:b2.sets[0]};
+  const j=rack.find(isJ);if(rack.length<=3)for(const s of g.table)if(arr([...s.t,j]))return {k:'add',ts:[j],sid:s.id}}
+ return null;
+}
+function toast(t){clearTimeout(toastT);document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);toastT=setTimeout(()=>d.remove(),2400)}
+function fly(from,to,html,dur=600){
+ if(!from||!to)return Promise.resolve();
+ const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+ const d=document.createElement('div');d.className='fly';d.innerHTML=html;document.body.appendChild(d);
+ const w=d.offsetWidth,h=d.offsetHeight;
+ d.style.transform=`translate(${a.left+a.width/2-w/2}px,${a.top+a.height/2-h/2}px)`;d.getBoundingClientRect();
+ const t=Math.max(30,dur*spd());d.style.transition=`transform ${t}ms cubic-bezier(.45,0,.25,1)`;
+ d.style.transform=`translate(${b.left+b.width/2-w/2}px,${b.top+b.height/2-h/2}px)`;
+ return new Promise(r=>setTimeout(()=>{d.remove();r()},t+20));
+}
+function overlay(html){closeOv();const o=document.createElement('div');o.className='ov';o.id='ov';o.innerHTML=`<div class="sheet">${html}</div>`;
+ o.addEventListener('click',e=>{if(e.target===o&&!o.dataset.lock)closeOv()});document.body.appendChild(o);
+ o.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeOv);
+ o.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));return o}
+function closeOv(){$('ov')?.remove()}
+
+/* ===== 홈 ===== */
+const segS=(p='sp')=>['slow','normal','fast'].map((v,i)=>`<button data-${p}="${v}" aria-pressed="${S.set.speed===v}">${['Chill','Normal','Fast'][i]}</button>`).join('');
+const tog=(id,l,k)=>`<label class="tog" for="${id}"><span>${l}</span><input type="checkbox" id="${id}" data-k="${k}" ${S.set[k]?'checked':''}></label>`;
+const togs=p=>tog(p+'1','Table talk from friends','coach')+tog(p+'2','1-minute timer (real rule)','timer')+tog(p+'3','Pause after each CP turn','step');
+function homeV(){
+ const n=S.set.n;
+ return `<div class="wrap home"><div class="hero">
+ <div><h1>Tile Trail</h1><p class="prac">Practice for Rummikub</p><p>Make <b>runs</b>. Make <b>groups</b>.<br>Be the first to empty your rack!</p>
+ <div class="menu"><button class="btn" data-go="learn">How do you play?</button><button class="btn ghost" data-go="quiz">Quick quiz</button>
+ <button class="btn sun" data-go="play">Let's play!</button>${S.g&&!S.g.over?'<button class="btn ghost" data-go="resume">Keep playing</button>':''}</div>
+ <div class="opt"><label>Who's playing?</label><div class="seg"><button data-n="2" aria-pressed="${n===2}">Me + CP1</button><button data-n="3" aria-pressed="${n===3}">Me + CP1 + CP2</button></div>
+ <label>Speed</label><div class="seg">${segS()}</div>${togs('o')}</div></div>
+ <div class="stage" aria-hidden="true">${show([T(0,5),T(0,6),T(0,7),T(0,8)])}${show([T(0,11),T(1,11),T(2,11),T(3,11)])}<div class="rack">${[T(1,3),T(1,4),J,T(2,9),T(3,12)].map(t=>tlH(t,'',false,'span')).join('')}</div></div></div></div>`;
+}
+/* ===== 설명 ===== */
+const L=(a,t)=>show(a)+`<div class="lbl">${t}</div>`;
+const LS=[
+ {h:'Empty your rack!',x:"Everybody gets <b>14 tiles</b> on a <b>rack</b>.<br>Put your tiles down on the table.<br>First one with an empty rack <b>wins</b>. Don't forget to yell <b>“Rummikub!”</b>",v:()=>`<div class="rack">${[T(0,3),T(1,7),T(2,7),T(3,10),J].map(t=>tlH(t,'',false,'span')).join('')}</div><div class="lbl">this is a rack</div>`},
+ {h:'The tiles',x:"Numbers go from <b>1 to 13</b>.<br>Four colors: <b>red, blue, orange, black</b>. There are <b>two</b> of every tile.<br>Plus <b>2 jokers</b>. That's 106 tiles!",v:()=>L([T(0,1),T(1,5),T(2,9),T(3,13)],'red, blue, orange, black')+L([J],'joker')},
+ {h:'A group',x:"<b>Same number, different colors.</b><br>You need <b>3 or 4</b> tiles.",v:()=>L([T(0,7),T(1,7),T(3,7)],'a group of three 7s')+L([T(0,10),T(1,10),T(2,10),T(3,10)],'a group of four 10s')},
+ {h:'A run',x:"<b>Same color, numbers in a row.</b><br>You need <b>3 or more</b> tiles.<br>It can get really long!",v:()=>L([T(1,4),T(1,5),T(1,6)],'a blue run')+L([T(2,8),T(2,9),T(2,10),T(2,11),T(2,12)],'a longer orange run')},
+ {h:'Oops, not a set!',x:"Groups and runs are both called <b>sets</b>.<br>A group can't have the <b>same color twice</b>.<br>A run can't <b>skip</b> a number, and it can't go from <b>13 back to 1</b>.",v:()=>L([T(0,6),T(0,6,1),T(1,6)],'✗ red twice')+L([T(3,2),T(3,3),T(3,5)],'✗ skipped the 4')+L([T(1,12),T(1,13),T(1,1)],'✗ 13 back to 1')},
+ {h:'Your first 30',x:"The first time you put tiles down, your sets have to add up to <b>30 points or more</b>.<br>That's your <b>initial meld</b>. Just add the numbers.<br>Use <b>only your own tiles</b> this time. You can use more than one set.",v:()=>show([T(0,9),T(0,10),T(0,11)])+'<div class="big">9 + 10 + 11 = 30</div>'},
+ {h:"Can't play? Draw!",x:"No tiles to play? Take <b>one tile</b> from the <b>pool</b>. Then your turn is over.<br>You can also draw because you want to wait.",v:()=>`<div class="fl">${backH()}${backH()}${backH()}</div><div class="lbl">the pool (face down)</div>`},
+ {h:'Add to the table',x:"After your initial meld, <b>next turn</b> you can add to <b>any set</b> on the table.<br>Even sets your friends made!",v:()=>L([T(2,3),T(2,4),T(2,5)],'on the table')+'<div class="big">+</div>'+L([T(2,6)],'from your rack')},
+ {h:'Move things around',x:"You can <b>borrow</b> tiles from the table and make new sets.<br>This is called <b>manipulation</b>. It's the best part!<br>When you're done, <b>every set</b> has to work, and you must play at least <b>one tile</b> from your rack.",v:()=>L([T(0,5),T(1,5),T(2,5),T(3,5)],'borrow the black 5 from here')+L([T(3,5),T(3,6),T(3,7)],'your black 6 and 7 make a run!')},
+ {h:'The joker',x:"A <b>joker</b> can be <b>any tile</b>.<br>See a joker on the table? Put the <b>real tile</b> in its place, and the joker is free.<br>But you have to use it in a <b>new set</b> on the <b>same turn</b>.",v:()=>L([T(1,8),J,T(1,10)],'the joker is a blue 9')+L([T(1,9)],'got this? swap them!')},
+ {h:'One minute!',x:"In the real game you get <b>1 minute</b> each turn.<br>Out of time and the table is a mess? Put it all back and draw <b>3 tiles</b>.<br>Here the timer is <b>off</b>. Turn it on when you're ready.",v:()=>'<div class="big" style="font-size:64px">1:00</div>'},
+ {h:'Scoring',x:"Someone's rack is empty? Everybody else adds up their tiles. That's their <b>minus points</b>.<br>A <b>joker</b> on your rack is <b>30</b>. Ouch!<br>The winner gets <b>all those points</b>.",v:()=>L([T(0,2),T(3,8)],'CP1: −10')+L([T(1,5)],'CP2: −5')+'<div class="big">You: +15</div>'},
+ {h:'No more tiles in the pool?',x:"Keep playing without drawing.<br>When nobody can play, the game is over.<br>The person with the <b>lowest</b> tiles left wins.",v:()=>'<div class="big">12 beats 20!</div><div class="lbl">20 − 12 = 8, so the winner gets 8 points</div>'}
+];
+function learnV(){const i=S.step,l=LS[i];
+ return `<div class="wrap"><div class="lhead"><button class="btn ghost" data-go="home" style="min-height:44px;font-size:17px">Home</button><h2>How to play ${i+1}/${LS.length}</h2><span></span></div>
+ <div class="lcard"><div class="vis">${l.v()}</div><div><h3>${l.h}</h3><p class="tx">${l.x}</p></div></div>
+ <div class="dots">${LS.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+ <div class="navb"><button class="btn ghost" data-l="-1" ${i?'':'disabled'}>Back</button>${i<LS.length-1?'<button class="btn" data-l="1">Next</button>':'<button class="btn sun" data-go="quiz">Quiz time!</button>'}</div></div>`}
+const QZ=[
+ {q:'Is this a group?',v:()=>show([T(0,8),T(1,8),T(3,8)]),o:['Yep','Nope'],a:0,e:'Same number, different colors. That\'s a group!'},
+ {q:'Is this a run?',v:()=>show([T(2,3),T(2,4),T(2,6)]),o:['Yep','Nope'],a:1,e:'The 5 is missing. Runs can\'t skip.'},
+ {q:'Can a run go 12, 13, 1?',v:()=>show([T(1,12),T(1,13),T(1,1)]),o:['Sure','Nope'],a:1,e:'1 is always the lowest. 13 is the end.'},
+ {q:'My first time down. Is this enough?',v:()=>show([T(3,8),T(3,9),T(3,10)]),o:['Yes, 27 is fine','No, I need 30'],a:1,e:'8 + 9 + 10 = 27. You need 30 or more.'},
+ {q:"I can't play anything. What do I do?",o:['Draw 1 tile','Draw 3 tiles','Just say pass'],a:0,e:'Draw one from the pool. Then your turn is over.'},
+ {q:'What is the joker here?',v:()=>show([T(0,4),J,T(0,6)]),o:['Red 5','Any red tile','30'],a:0,e:'It\'s sitting between red 4 and red 6, so it\'s a red 5.'},
+ {q:'I swapped a joker off the table. Now what?',o:['Keep it for later','Use it in a new set right now'],a:1,e:'You have to use it on the same turn.'},
+ {q:'I have black 6 and black 7. Which tile can I borrow?',v:()=>show([T(0,5),T(1,5),T(2,5),T(3,5)]),o:['The red 5','The black 5','None of them'],a:1,e:'Black 5-6-7 is a run, and three 5s are still a group.'},
+ {q:'The game is over and I still have a joker. How many minus points?',v:()=>show([J]),o:['0','10','30'],a:2,e:'30! Play it before the game ends.'},
+ {q:'How do you win?',o:['Empty your rack first','Get the most tiles','Make the longest run'],a:0,e:'First empty rack wins!'}
+];
+function quizV(){const q=S.q;
+ if(q.i>=QZ.length)return `<div class="wrap"><div class="lhead"><button class="btn ghost" data-go="home" style="min-height:44px;font-size:17px">Home</button><h2>Quiz</h2><span></span></div><div class="lcard" style="display:block;text-align:center"><div class="big">${q.score} / ${QZ.length}</div><p class="tx">${q.score===QZ.length?"Perfect! You're ready for the real thing.":q.score>=7?'Nice! Let\'s play.':'Good try! Look at the rules one more time?'}</p><div class="menu"><button class="btn sun" data-go="play">Let's play!</button><button class="btn ghost" data-qreset>Try again</button><button class="btn ghost" data-go="learn">See the rules</button></div></div></div>`;
+ const z=QZ[q.i],done=q.pick!=null;
+ return `<div class="wrap"><div class="lhead"><button class="btn ghost" data-go="home" style="min-height:44px;font-size:17px">Home</button><h2>Quiz ${q.i+1}/${QZ.length}</h2><span class="j">Score ${q.score}</span></div>
+ <div class="lcard" ${z.v?'':'style="display:block"'}>${z.v?`<div class="vis">${z.v()}</div>`:''}<div><h3 style="font-size:26px;margin-bottom:14px">${z.q}</h3><div class="qopts">${z.o.map((o,k)=>`<button class="qopt ${done?(k===z.a?'right':k===q.pick?'wrong':''):''}" data-qa="${k}">${o}</button>`).join('')}</div>
+ ${done?`<div class="fb" style="margin:12px 0"><b style="color:${q.pick===z.a?'var(--ok)':'var(--bad)'}">${q.pick===z.a?'Yep!':'Not quite.'}</b> ${z.e}</div><button class="btn" data-qnext>${q.i===QZ.length-1?'See my score':'Next one'}</button>`:''}</div></div></div>`}
+
+/* ===== 게임 화면 ===== */
+const srt=r=>r.slice().sort((a,b)=>S.set.sort==='run'?(isJ(a)-isJ(b)||C(a)-C(b)||N(a)-N(b)):(isJ(a)-isJ(b)||N(a)-N(b)||C(a)-C(b)));
+function gameV(){
+ const g=S.g,me=g.players[0],my=g.turn===0&&!busy&&!g.over&&!g.dealing&&g.t,pl=my?placed():[],k=my?check():null;
+ const talk=my&&S.set.coach&&!g.why&&!sel.length&&!pl.length?tip():'';
+ const sets=g.table.map(s=>`<div class="set ${arr(s.t)?'':'bad'} ${glow.s===s.id?'gl':''} ${my&&!me.melded&&!isNew(s)?'lock':''}" id="set-${s.id}">${s.t.map(t=>tlH(t,`${sel.includes(t)?'sel':''} ${my&&pl.includes(t)?'mine':''}`)).join('')}${my&&sel.length&&(me.melded||isNew(s))&&!sel.every(t=>s.t.includes(t))?`<button class="plus" data-plus="${s.id}" aria-label="Add here">+</button>`:''}</div>`).join('');
+ const back=my&&sel.length&&sel.every(t=>pl.includes(t)&&onTable(t));
+ const act=g.over?'<div class="acts"><button class="btn sun" data-results>Who won?</button></div>':tapWait?'<div class="acts"><button class="btn sun" data-cont>Okay, next!</button></div>':g.dealing?'<div class="acts"><button class="btn ghost" data-skip>Skip the setup</button></div>':my?
+  `<div class="inf ${k.ok||k.none?'':'w'}">${sel.length?`Picked ${sel.length}. Tap <b>New set</b>${g.table.some(s=>me.melded||isNew(s))?' or a <b>+</b>':''}.`:k.m}</div><div class="acts"><button class="btn ghost" data-hint>Any tips?</button>${back?'<button class="btn ghost" data-back>Back to rack</button>':(pl.length||owed().length||JSON.stringify(g.table)!==JSON.stringify(g.t.table))?'<button class="btn ghost" data-undo>Undo all</button>':''}${k.none?`<button class="btn sun" data-draw>${g.pool.length?'Draw a tile':'Pass'}</button>`:`<button class="btn sun" data-done ${k.ok?'':'disabled'}>I'm done</button>`}</div>`:`<div class="inf">${g.players[g.turn].name}'s turn…</div>`;
+ return `<div class="game"><div class="gbar"><button data-menu>Menu</button><div class="ttl">Tile Trail · <span class="pill" style="--pc:${PC[g.turn]}">${g.over?'game over':g.dealing?'setting up':g.turn?g.players[g.turn].name+"'s turn":'your turn'}</span>${my&&S.set.timer?` <span id="sec">0:${String(g.sec).padStart(2,'0')}</span>`:''}</div><button data-rules>Rules</button></div>
+ <div class="gmain" id="gm"><div class="lcol"><div class="felt o-table" id="felt">${sets}${my&&sel.length?`<button class="newset ${glow.n?'gl':''}" data-new>New set</button>`:''}<span id="tnew"></span>${!g.table.length&&!sel.length?'<div class="empty">The table is empty.<br>Runs and groups go here.</div>':''}</div>
+ <div class="dock o-dock ${my?'turn':''}"><div class="rtop"><span>Your rack: ${me.rack.length}</span><span class="sp"></span><button class="mini-b" data-sort="run" aria-pressed="${S.set.sort==='run'}" aria-label="Sort by color">1 2 3</button><button class="mini-b" data-sort="grp" aria-pressed="${S.set.sort==='grp'}" aria-label="Sort by number">7 7 7</button></div>
+ <div class="rack ${me.rack.length>16?'many':''}" id="r0">${srt(me.rack).map(t=>tlH(t,`${sel.includes(t)?'sel':''} ${glow.t.includes(t)&&!sel.includes(t)?'gl':''}`)).join('')}</div>${act}</div></div>
+ <div class="rcol"><div class="strip o-opps ${g.n===2?'two':''}"><div class="sb" id="pool" style="--pc:var(--ink)">${backH()}<span><b>${g.pool.length}</b>pool</span></div>${g.players.map((p,i)=>i?`<div class="sb ${g.turn===i&&!g.dealing&&!g.over?'turn':''}" id="r${i}" style="--pc:${PC[i]}"><span class="tl back">${p.rack.length}</span><span><b>${p.name}</b>${p.melded?'30 done':'no 30 yet'}</span></div>`:'').join('')}</div>
+ <div class="news o-news">${sam}<div><div class="msg" aria-live="polite">${g.news}</div>${g.why||''}${talk?`<div class="tip">${talk}</div>`:''}</div></div>
+ <details class="log o-log"><summary>What's happened so far (${g.log.length})</summary><ol reversed>${g.log.slice().reverse().map(x=>`<li>${x}</li>`).join('')}</ol></details></div></div></div>`;
+}
+function tip(){const p=S.g.players[0],m=think();if(m)return p.melded?'<b>CP1</b>: “Look closely. I think you can play something.”':'<b>CP1</b>: “Ooh, I think you can make your 30!”';return S.g.pool.length?`<b>CP1</b>: “Nothing to play? No problem, just draw.”`:'<b>CP1</b>: “The pool is empty. Pass if you\'re stuck.”'}
+function render(){
+ const a=$('gm')?.scrollTop||0,r=$('r0')?.scrollTop||0,f=$('felt')?.scrollTop||0;
+ app.innerHTML=S.screen==='home'?homeV():S.screen==='learn'?learnV():S.screen==='quiz'?quizV():gameV();
+ if($('gm')){$('gm').scrollTop=a;$('r0').scrollTop=r;$('felt').scrollTop=f}save();
+}
+function say(h){const g=S.g;g.news=h;g.why='';g.log.push(h);if(g.log.length>120)g.log.shift()}
+const who=p=>p.cp?p.name:'You',vb=(p,a,b)=>p.cp?a:b;
+
+/* ===== 진행 ===== */
+async function drawTiles(pi,k){const g=S.g,p=g.players[pi];let c=0;for(;c<k&&g.pool.length;c++){await fly($('pool'),$('r'+pi),backH(),500);p.rack.push(g.pool.pop());render()}return c}
+async function startTurn(){
+ const g=S.g;if(!g||g.over||S.screen!=='game')return;openTurn();
+ const p=g.players[g.turn];if(!p.cp){busy=false;render();return}
+ busy=true;g.why='';g.news=`<b>${p.name}</b>: “Hmm, let me see…”`;render();await sleep(800);
+ const first=!p.melded;let m,n=0;
+ if(first){m=think();if(m){const pts=m.pts;for(const ts of m.all){await cpMove({k:'new',ts},pts);n++}p.melded=true;say(`<b>${p.name}</b>: “That's ${pts} points. There's my 30!”`);render();await sleep(900)}}
+ else while(n<12&&(m=think())){await cpMove(m);n++;if(S.g!==g)return}
+ if(S.g!==g)return;
+ if(n){g.pass=0}else await noPlay(g.turn);
+ await endTurn();
+}
+async function noPlay(pi){const g=S.g,p=g.players[pi];
+ if(g.pool.length){await drawTiles(pi,1);g.pass=0;say(`<b>${who(p)}</b> ${vb(p,'draws','draw')} a tile.${pi===0?` It's a <b>${nm(p.rack[p.rack.length-1])}</b>!`:''}`)}
+ else{g.pass++;say(`<b>${who(p)}</b> ${vb(p,"can't play and passes",'pass')}. The pool is empty.`)}render();await sleep(700)}
+async function cpMove(m){
+ const g=S.g,p=g.players[g.turn];let a,line;
+ if(m.k==='new'){a=arr(m.ts);line=`${txt(m.ts)}. That's a ${a.k}!`;line=line[0].toUpperCase()+line.slice(1)}
+ else if(m.k==='add')line=`I'll add ${nm(m.ts[0])} to that ${arr(onSet(m.sid).t)?.k||'set'}.`;
+ else if(m.k==='swap')line=`I've got the ${nm(m.ts[0])}! I'll swap it for the joker.`;
+ else{const br=m.ts.filter(t=>!p.rack.includes(t));line=`Can I borrow the ${br.map(nm).join(' and ')}? Now I've got a ${arr(m.ts).k}!`}
+ g.why='';g.news=`<b>${p.name}</b>: “${line}”`;render();
+ const to=m.sid!=null?$('set-'+m.sid):$('tnew');to?.scrollIntoView({block:'nearest'});await sleep(700);
+ for(const t of (m.k==='new'||m.k==='borrow')?arr(m.ts).o:m.ts)await fly(p.rack.includes(t)?$('r'+g.turn):$('tl-'+t),to,tlH(t,'',false,'span'),480);
+ if(m.k==='swap')doSwap(m.sid,m.ts[0],m.j);else move(m.ts,m.sid);
+ say(`<b>${p.name}</b>: “${line}”`);render();await sleep(m.k==='borrow'?1300:900);
+}
+const onSet=id=>S.g.table.find(s=>s.id===id);
+async function endTurn(){
+ const g=S.g,pi=g.turn,p=g.players[pi];busy=true;sel=[];glow={t:[],s:null,n:false};
+ if(!p.rack.length)return finish(pi);
+ if(!g.pool.length&&g.pass>=g.n)return finish(-1);
+ if(p.cp&&p.rack.length<=2){say(`<b>${p.name}</b>: “Only ${p.rack.length} left!”`);render();await sleep(700)}
+ if(S.set.step&&p.cp){await new Promise(r=>{tapWait=r;render()});tapWait=null}
+ if(S.g!==g)return;
+ g.turn=(pi+1)%g.n;
+ if(g.turn===0){g.news=`${g.news}<br><span style="color:var(--acc2)">Your turn!</span>`}
+ startTurn();
+}
+function finish(pi){
+ const g=S.g;g.over=true;busy=false;const v=g.players.map(p=>val(p.rack));
+ if(pi>=0){g.win=[pi];g.pts=v.map(x=>-x);g.pts[pi]=v.reduce((a,b)=>a+b,0)}
+ else{const lo=Math.min(...v);g.win=v.map((x,i)=>x===lo?i:-1).filter(i=>i>=0);const tot=v.reduce((a,x)=>a+x-lo,0);g.pts=v.map(x=>x===lo?Math.round(tot/g.win.length):-(x-lo))}
+ g.left=v;g.out=pi>=0;
+ if(!S.cum||S.cum.length!==g.n)S.cum=Array(g.n).fill(0);g.pts.forEach((x,i)=>S.cum[i]+=x);
+ say(pi>=0?`<b>${who(g.players[pi])}</b>: “Rummikub!” An empty rack!`:'Nobody can play. Lowest tiles left wins!');render();results();
+}
+const pm=x=>x>0?'+'+x:x<0?'−'+-x:'0';
+function results(){
+ const g=S.g,me=g.win.includes(0);
+ overlay(`<h3>${me?(g.win.length>1?"It's a tie!":'You win!'):g.players[g.win[0]].name+' wins!'}</h3><p style="font-size:18px">${me?'Nice one! Run it back?':'So close! Run it back?'}</p>
+ <table class="score"><tr><th>Name</th><th>On the rack</th><th>This game</th><th>All games</th></tr>${g.players.map((p,i)=>`<tr class="${g.win.includes(i)?'win':''}"><td>${p.name}</td><td>${g.left[i]}</td><td><b>${pm(g.pts[i])}</b></td><td>${pm(S.cum[i])}</td></tr>`).join('')}</table>
+ <p style="font-size:15px;color:var(--mut)">${g.out?'Tiles left on your rack are minus points (joker = 30). The winner gets them all.':'The pool ran out. The lowest rack wins, and everybody else loses the difference.'}</p>
+ <div class="shbtn"><button class="btn ghost" data-go="home">Home</button><button class="btn sun" data-go="play">Play again</button></div>`);
+}
+/* ===== 내 차례 ===== */
+function tapTile(t){
+ const g=S.g,p=g.players[0],s=onTable(t);g.why='';
+ if(sel.includes(t))sel=sel.filter(x=>x!==t);
+ else{
+  if(s){
+   if(!p.melded&&!isNew(s))return toast('Not yet! Get your first 30 points down.');
+   if(isJ(t)&&!g.t.rack.includes(t)&&!g.t.free.includes(t))return toast('To free this joker, pick the tile it stands for and tap +.');
+  }
+  sel.push(t);
+ }
+ render();
+}
+async function put(sid){
+ const g=S.g,p=g.players[0],ts=sel.slice(),ow=owed();
+ if(sid!=null&&ts.length===1&&p.melded){
+  const s=onSet(sid),j=swapJ(s.t,ts[0]);
+  if(j!=null&&!g.t.rack.includes(j)){
+   if(arr([...s.t,ts[0]])){const o=overlay(`<h3>There's a joker!</h3><p style="font-size:18px">Your ${nm(ts[0])} can take the joker's place, or just join the set.</p><div class="shbtn"><button class="btn ghost" data-a>Just join</button><button class="btn sun" data-b>Free the joker</button></div>`);
+    o.querySelector('[data-a]').onclick=()=>{closeOv();fin(ts,sid)};o.querySelector('[data-b]').onclick=()=>{closeOv();sw(sid,ts[0],j)};return}
+   return sw(sid,ts[0],j)}
+ }
+ if(sid!=null&&!isNew(onSet(sid))&&ts.some(t=>g.t.free.includes(t)))return toast('A freed joker has to go in a new set.');
+ fin(ts,sid);
+}
+async function sw(sid,t,j){busy=true;await fly($('tl-'+t),$('tl-'+j),tlH(t,'',false,'span'),500);await fly($('tl-'+j),$('r0'),tlH(j,'',false,'span'),500);doSwap(sid,t,j);busy=false;sel=[];glow={t:[],s:null,n:false};say(`<b>You</b> free the joker with ${nm(t)}! Now use it in a new set.`);render()}
+async function fin(ts,sid){
+ busy=true;const to=sid!=null?$('set-'+sid):document.querySelector('[data-new]'),els=ts.map(t=>$('tl-'+t));
+ await Promise.all(ts.map((t,i)=>fly(els[i],to,tlH(t,'',false,'span'),380+i*90)));
+ const id=move(ts,sid),s=onSet(id),a=arr(s.t);busy=false;sel=[];glow={t:[],s:null,n:false};
+ S.g.why='';S.g.news=a?`<b>You</b>: ${txt(s.t)}. ${a.k==='run'?"That's a run!":"That's a group!"}`:s.t.length<3?"That one's not a set yet. It needs 3 tiles.":"Hmm, that's not a run or a group. Move something?";render();$('set-'+id)?.scrollIntoView({block:'nearest'});
+}
+function undo(){const g=S.g,p=g.players[0];g.table=copyT(g.t.table);p.rack=g.t.rack.slice();g.t.free=[];sel=[];glow={t:[],s:null,n:false};g.why=''}
+async function done(){
+ const g=S.g,p=g.players[0],pl=placed(),pts=newPts();busy=true;g.pass=0;
+ if(!p.melded){p.melded=true;say(`<b>You</b> put down your first 30! (${pts} points)`)}else say(`<b>You</b> play ${pl.length} tile${pl.length>1?'s':''}: ${pl.map(nm).join(', ')}.`);
+ sel=[];render();await sleep(600);endTurn();
+}
+async function draw(){busy=true;sel=[];glow={t:[],s:null,n:false};render();await noPlay(0);endTurn()}
+function hint(){
+ const g=S.g,p=g.players[0],why=[];let head;sel=[];glow={t:[],s:null,n:false};
+ const bad=g.table.some(s=>!arr(s.t)),m=bad?null:think();
+ if(bad){head="Fix the dashed set first.";why.push('A set needs at least 3 tiles that make a run or a group.');why.push('Stuck? Hit <b>Undo all</b> and start fresh.')}
+ else if(!m){const k=check();
+  if(k.ok){head="That's a great turn. Hit <b>I'm done</b>.";why.push("I don't see anything else to play.");why.push('Every set on the table works.')}
+  else{head=g.pool.length?"I'd <b>draw a tile</b>.":"I'd <b>pass</b>.";why.push(p.melded?"I don't see a run or a group in your rack.":"Your sets don't add up to 30 yet.");why.push(p.melded?"And nothing fits the sets on the table.":'You need 30 points or more the first time.');if(g.pool.length)why.push('One more tile might do it!')}}
+ else{
+  sel=m.ts.slice();glow.s=m.sid??null;glow.n=m.sid==null;const a=m.k==='swap'?null:arr(m.sid!=null?[...onSet(m.sid).t,...m.ts]:m.ts);
+  if(m.k==='new'){head=`Put down <b>${txt(m.ts)}</b>. Tap <b>New set</b>.`;why.push(a.k==='run'?`All ${CN[a.c]}, and the numbers go in a row. That's a run.`:`They're all ${a.n}s in different colors. That's a group.`);
+   if(m.all)why.push(m.all.length>1?`This is set 1 of ${m.all.length}. Together they make ${m.pts} points${newPts()?` more`:''}, and you need 30.`:`That's ${m.pts} points${newPts()?' more':''}, and you need 30 the first time.`);else why.push(`${m.ts.length} tiles gone in one go!`)}
+  if(m.k==='add'){head=`Add your <b>${nm(m.ts[0])}</b> to the set with the gold line. Tap its <b>+</b>.`;why.push(a.k==='run'?`It makes that ${CN[a.c]} run longer.`:`That group doesn't have ${CN[C(m.ts[0])]||'a fourth tile'} yet.`);why.push('One less tile on your rack!')}
+  if(m.k==='swap'){head=`Trade your <b>${nm(m.ts[0])}</b> for the joker. Tap the <b>+</b>.`;why.push(`That joker is standing in for a ${nm(m.ts[0])}.`);why.push('You can use the joker in a new set right away.')}
+  if(m.k==='borrow'){const br=m.ts.filter(t=>!p.rack.includes(t));head=`Borrow <b>${br.map(nm).join(' and ')}</b> from the table. Tap <b>New set</b>.`;why.push(`You get a new ${a.k}: ${txt(m.ts)}.`);why.push('What stays behind still works, so nobody gets a broken set.')}
+ }
+ g.news=`<b>Sam</b> (watching): “${head}”`;g.why=`<div class="whyh">Why?</div><ul class="why">${why.map(w=>`<li>${w}</li>`).join('')}</ul>`;render();document.querySelector('.felt .gl,.felt .newset')?.scrollIntoView({block:'nearest'});
+}
+async function timeUp(){
+ const g=S.g,k=check();closeOv();
+ if(k.ok){toast("Time's up!");return done()}
+ const mess=!k.none;busy=true;undo();say(mess?"<b>Time's up!</b> The table goes back, and you draw 3 tiles.":"<b>Time's up!</b> You draw a tile.");render();await sleep(900);
+ if(mess){await drawTiles(0,3);g.pass=0}else await noPlay(0);endTurn();
+}
+setInterval(()=>{if(!S||S.screen!=='game'||!S.set.timer||!S.g||busy||S.g.over||S.g.dealing||S.g.turn!==0||!S.g.t||$('ov'))return;S.g.sec--;const e=$('sec');if(e)e.textContent='0:'+String(Math.max(0,S.g.sec)).padStart(2,'0');if(S.g.sec<=0)timeUp()},1000);
+
+async function deal(){
+ const g=S.g;busy=true;const ok=()=>S.g===g&&S.screen==='game';
+ say('106 tiles, face down. Mix them all up!');render();await sleep(1100);
+ let d;do{shuffle(g.pool);d=g.players.map((_,i)=>g.pool[i])}while(d.some(isJ)||d.filter(t=>N(t)===Math.max(...d.map(N))).length>1);
+ say('Everybody takes one tile. Highest number goes first!');render();await sleep(900);
+ for(let i=0;i<g.n;i++){if(!ok())return;await fly($('pool'),$('r'+i),tlH(d[i],'',false,'span'),650)}
+ const st=d.map(N).indexOf(Math.max(...d.map(N)));
+ say(`${g.players.map((p,i)=>`<b>${p.name}</b>: ${N(d[i])}`).join(', ')}. ${st?g.players[st].name+' goes':'You go'} first! Tiles go back.`);render();await sleep(1700);
+ shuffle(g.pool);g.turn=st;say('Now 14 tiles each.');render();
+ for(let r=0;r<HAND;r++)for(let pi=0;pi<g.n;pi++){if(!ok())return;await fly($('pool'),$('r'+pi),backH(),190);g.players[pi].rack.push(g.pool.pop());render()}
+ if(!ok())return;g.dealing=false;skipping=false;say(`All set! ${st?g.players[st].name+' goes':'You go'} first.`);startTurn();
+}
+function go(w){
+ closeOv();sel=[];
+ if(w==='play'){S.g=newGame(S.set.n);S.screen='game';busy=false;tapWait=null;skipping=false;render();deal();return}
+ if(w==='resume'){S.screen='game';render();resume();return}
+ if(w==='learn'){S.screen='learn';S.step=0}else if(w==='quiz'){S.screen='quiz';if(S.q.i>=QZ.length)S.q={i:0,score:0,pick:null}}else S.screen=w;
+ render();window.scrollTo(0,0);
+}
+function resume(){const g=S.g;if(!g||g.over){render();return}tapWait=null;
+ S.g=JSON.parse(JSON.stringify(g));const h=S.g;
+ if(h.dealing){h.players.forEach(p=>{while(p.rack.length<HAND)p.rack.push(h.pool.pop())});h.dealing=false;return startTurn()}
+ if(h.turn){if(h.t){h.table=copyT(h.t.table);h.players[h.turn].rack=h.t.rack.slice()}return startTurn()}
+ busy=false;if(!h.t)openTurn();render()}
+function menu(){
+ const o=overlay(`<h3>Menu</h3><div class="mlist"><div class="seg">${segS('msp')}</div>${togs('m')}<button class="btn ghost" data-go="learn">Rules again</button><button class="btn ghost" data-go="play">New game</button><button class="btn ghost" data-go="home">Home</button><button class="btn" data-close>Back to the game</button></div>`);
+ o.querySelectorAll('[data-msp]').forEach(b=>b.onclick=()=>{S.set.speed=b.dataset.msp;o.querySelectorAll('[data-msp]').forEach(x=>x.setAttribute('aria-pressed',x===b));save()});
+ o.querySelectorAll('[data-k]').forEach(c=>c.onchange=()=>{S.set[c.dataset.k]=c.checked;if(c.dataset.k==='timer'&&S.g)S.g.sec=60;render()});
+}
+function rules(){overlay(`<h3>Quick rules</h3><div style="font-size:17px;display:grid;gap:10px"><div><b>Group</b>: same number, different colors (3 or 4)</div>${show([T(0,7),T(1,7),T(3,7)])}<div><b>Run</b>: same color, numbers in a row (3 or more)</div>${show([T(1,4),T(1,5),T(1,6)])}<div><b>First time</b>: 30 points or more, from your own rack</div><div><b>After that</b>: add to sets or move them around. Every set has to work at the end.</div><div><b>Can't play?</b> Draw 1 tile.</div><div><b>Joker</b>: any tile. 30 minus points if it stays on your rack.</div></div><div class="shbtn" style="margin-top:14px"><button class="btn" data-close>Got it</button></div>`);
+ document.querySelectorAll('#ov .tl').forEach(x=>x.style.setProperty('--w','36px'))}
+
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go)return go(d.go);
+ if(d.n){S.set.n=+d.n;return render()}
+ if(d.sp){S.set.speed=d.sp;return render()}
+ if(d.l){S.step=Math.max(0,Math.min(LS.length-1,S.step+ +d.l));render();return window.scrollTo(0,0)}
+ if(d.qa!=null){const q=S.q;if(q.pick!=null)return;q.pick=+d.qa;if(q.pick===QZ[q.i].a)q.score++;return render()}
+ if('qnext' in d){S.q.i++;S.q.pick=null;render();return window.scrollTo(0,0)}
+ if('qreset' in d){S.q={i:0,score:0,pick:null};return render()}
+ if(S.screen!=='game'||!S.g)return;const g=S.g;
+ if('menu' in d)return menu();if('rules' in d)return rules();if('results' in d)return results();
+ if('cont' in d){tapWait&&tapWait();return}if('skip' in d){skipping=true;return}
+ if(d.sort){S.set.sort=d.sort;if(!busy)return render();return save()}
+ if(g.turn!==0||busy||g.over||g.dealing||!g.t){if(d.t!=null)toast("Hang on, it's not your turn yet!");return}
+ if(d.t!=null)return tapTile(+d.t);
+ if(d.plus)return put(+d.plus);
+ if('new' in d)return put(null);
+ if('hint' in d)return hint();
+ if('undo' in d){undo();g.news='Okay, everything goes back.';return render()}
+ if('back' in d){const p=g.players[0];sel.forEach(t=>{const s=onTable(t);g.table=g.table.flatMap(x=>x===s?pull(x.t,[t]).map((q,i)=>({id:i?g.nid++:x.id,t:tidy(q)})):[x]);p.rack.push(t)});sel=[];return render()}
+ if('draw' in d&&check().none)return draw();
+ if('done' in d&&check().ok)return done();
+});
+app.addEventListener('change',e=>{const k=e.target.dataset?.k;if(k){S.set[k]=e.target.checked;if(k==='timer'&&S.g)S.g.sec=60;save()}});
+function start(data){
+ let s=data&&data.screen?data:null;
+ if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ S=Object.assign(def(),s||{});S.set=Object.assign(def().set,S.set||{});
+ window.claude?.hot?.snapshot?.(()=>S);
+ render();if(S.screen==='game'&&S.g)resume();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

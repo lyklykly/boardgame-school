@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Wild Patch tile game</title>
 <meta name="claude:search" content="Wild Patch is a cozy tile-laying and animal-drafting board game practice page in casual English. You pick a habitat tile and a wildlife token, grow your environment, and score wildlife patterns plus your biggest habitat corridors. A picture walkthrough and quiz cover the rules and scoring, then you play with computer friends CP1 and CP2 while tiles fly to each map and a watching friend gives tips. Rules, scoring and vocabulary follow the tabletop game Cascadia with its A scoring cards, so kids can practice before playing the real thing. Forest greens, river blue and prairie gold on a plain background, built for iPhone and iPad.">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
@@ -388,5 +390,6 @@ function start(d){let s=d&&d.screen?d:null;if(!s)try{s=JSON.parse(localStorage.g
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
+<script src="../offline.js"></script>
 </body>
 </html>
